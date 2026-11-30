@@ -3,6 +3,9 @@ name: Pull Request
 on:
   pull_request:
     branches: [main]
+    # `edited` re-runs the title check when the PR title is changed;
+    # without it a fixed title stays red until a new commit is pushed.
+    types: [opened, edited, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
