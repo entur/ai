@@ -124,7 +124,7 @@ The `guides/` folder is split into three layers along the internal developer pla
 
 - **`platform/`** -- what the platform provides (self-service, common Helm chart, reusable workflows, Terraform modules, Permission Store, Kafka starter).
 - **`playbooks/`** -- end-to-end tasks (bootstrap, add a database, deploy to prd, etc). These are the agent's recommended entry point for multi-step work.
-- **`reference/`** -- language and topic standards (Java, Kotlin, Go, Docker, observability, tracing, profiler, security, code review, docs).
+- **`reference/`** -- language and topic standards (Java, Kotlin, Go, Docker, observability, tracing, profiler, security, privacy, code review, docs).
 
 ```text
 AGENTS.md                              # Top-level agent routing and critical rules
@@ -151,7 +151,6 @@ guides/
     cloud-run-service.md               # Cloud Run (documented exception to the GKE default)
     deploy-to-prd.md                   # Promote to production
     deprecate-service.md               # Retire an application
-    incident-response.md               # Critical incident handling
     local-dev.md                       # Run the service locally
   reference/
     java.md                            # Java standards (Spring Boot, Gradle)
@@ -166,6 +165,7 @@ guides/
     tracing.md                         # OpenTelemetry + Cloud Trace
     profiler.md                        # Cloud Profiler (CPU, heap)
     security.md                        # Secrets, scanning, IAM
+    legitimate-interests.md            # GDPR art. 6 (1) f assessment + template
     sql.md                             # SQL / Postgres schema conventions
     code-review.md                     # Review checklist
     markdown.md                        # Markdown standards and linting
@@ -176,6 +176,7 @@ skills/
   entur-ai-security-review/            # Evidence-backed security review
   entur-conventions/                   # Thin router that fetches guides on demand
   scr-situation-complication-resolution/  # SCR writing format
+  sd-hjernen/                          # Samferdselsdata knowledge base via Entur Kompass
   setup-agent-config/                  # AI agent config for an existing repo
   setup-cicd-workflows/                # Generate CI/CD workflows by language
 plugins/

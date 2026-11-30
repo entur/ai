@@ -82,11 +82,25 @@
     {
       "name": "security-review",
       "source": "./plugins/security-review",
-      "description": "Review Entur codebases for exploitable security issues, false security claims, and AI-assisted implementation drift.",
+      "description": "Review Entur codebases for evidence-backed security weaknesses, privacy-control gaps, misleading security claims, and AI-assisted implementation drift, with scoped STRIDE/LINDDUN output.",
       "category": "security",
-      "keywords": ["entur", "security", "security-review", "owasp", "ai-assisted", "gdpr", "oauth", "mcp", "gcp"],
+      "keywords": ["entur", "security", "security-review", "owasp", "ai-assisted", "gdpr", "oauth", "mcp", "gcp", "stride", "linddun", "threat-modeling", "dfd", "privacy"],
       "author": {
         "name": "Team KI Effekt",
+        "email": "support@entur.org"
+      },
+      "homepage": "https://github.com/entur/ai",
+      "repository": "https://github.com/entur/ai",
+      "license": "EUPL-1.2"
+    },
+    {
+      "name": "sd-hjernen",
+      "source": "./plugins/sd-hjernen",
+      "description": "Ground research, meeting preparation, ideas, and tools in the Samferdselsdata team's knowledge base in Confluence, through Entur Kompass, with a link to each page used.",
+      "category": "research",
+      "keywords": ["entur", "samferdselsdata", "sd-hjernen", "kompass", "confluence", "knowledge-base", "research"],
+      "author": {
+        "name": "Team Samferdselsdata",
         "email": "support@entur.org"
       },
       "homepage": "https://github.com/entur/ai",
@@ -99,7 +113,7 @@
         "source": "git-subdir",
         "url": "https://github.com/entur/design-system.git",
         "path": "skills",
-        "ref": "main"
+        "sha": "ad612789b62f9a9526e4dcd6d96e72652e5b0846"
       },
       "strict": false,
       "skills": [
@@ -107,7 +121,8 @@
         "./entur-web-development",
         "./entur-accessibility",
         "./entur-brand-design",
-        "./migrate-react-18"
+        "./migrate-react-18",
+        "./migrate-typography"
       ],
       "description": "Entur Linje design system: @entur/* React components, design tokens, brand identity, WCAG/universell utforming compliance, and package upgrade migrations. Sourced directly from entur/design-system so there is no vendored copy to drift.",
       "category": "design",
@@ -126,7 +141,7 @@
         "source": "git-subdir",
         "url": "https://github.com/entur/uniformen.git",
         "path": "skills",
-        "ref": "main"
+        "sha": "2d0deb9a216c1c43cd5681ec5371296b9137555f"
       },
       "strict": false,
       "skills": [
