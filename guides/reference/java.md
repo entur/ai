@@ -357,6 +357,6 @@ spring:
     password: ${PGPASSWORD}
 ```
 
-`PGUSER`/`PGPASSWORD` come from Kubernetes secrets created by `terraform-google-sql-db`. `DB_NAME` is **not** auto-injected -- set it explicitly as an application-owned ConfigMap value matching one of the module's `databases` entries. See [common-helm.md](../platform/common-helm.md#database-cloud-sql-proxy).
+`PGUSER`/`PGPASSWORD` are written to Secret Manager by `terraform-google-sql-db` and injected by the common chart through its own ExternalSecrets. `DB_NAME` is **not** auto-injected -- set it explicitly as an application-owned ConfigMap value matching one of the module's `databases` entries. See [common-helm.md](../platform/common-helm.md#database-cloud-sql-proxy).
 
 For query performance, indexing, transactions, and migration patterns see [sql.md](sql.md).

@@ -225,7 +225,21 @@ common:
     enabled: true
 ```
 
-Injects a Cloud SQL proxy sidecar. Application connects to `localhost:5432`. Credentials provided as env vars from K8s secrets (created by `terraform-google-sql-db` module): `PGUSER`, `PGPASSWORD`. Do NOT add `PGUSER`/`PGPASSWORD` to ExternalSecrets — they are already injected automatically.
+Injects a Cloud SQL proxy sidecar. Application connects to `localhost:5432`.
+
+The chart fetches `PGUSER`, `PGPASSWORD` and `PGINSTANCES` from Secret Manager through its own ExternalSecrets, and injects the credentials as env vars. Do NOT add them to `common.secrets` — the chart creates the `sql-credentials` and `sql-proxy` ExternalSecrets itself. The `terraform-google-sql-db` module writes those secrets.
+
+`postgres.enabled: true` is shorthand for `postgres.instances: [{secretKeyPrefix: PG}]`. Give a different prefix, or several entries, when an application uses more than one instance:
+
+```yaml
+common:
+  postgres:
+    instances:
+      - secretKeyPrefix: PG
+      - secretKeyPrefix: REPORTING_PG
+```
+
+The prefix is the whole contract with Terraform: set `secret_key_prefix` to the same value in the module.
 
 The database name is **not** injected automatically — the module creates the database(s) named in its own `databases` list (see [terraform-modules.md](terraform-modules.md)), and the application must be told which one to use explicitly:
 
