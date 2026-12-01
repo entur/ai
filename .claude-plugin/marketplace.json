@@ -113,7 +113,7 @@
         "source": "git-subdir",
         "url": "https://github.com/entur/design-system.git",
         "path": "skills",
-        "sha": "ad612789b62f9a9526e4dcd6d96e72652e5b0846"
+        "sha": "cb6827e15ec9d6672275202c12a9853331087fc7"
       },
       "strict": false,
       "skills": [
