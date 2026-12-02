@@ -152,6 +152,7 @@ guides/
     deploy-to-prd.md                   # Promote to production
     deprecate-service.md               # Retire an application
     local-dev.md                       # Run the service locally
+    connect-verifone-docs-mcp.md       # Verifone docs MCP server and PSDK access
   reference/
     java.md                            # Java standards (Spring Boot, Gradle)
     kotlin.md                          # Kotlin standards

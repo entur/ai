@@ -19,6 +19,7 @@ Use these as the agent's entry point for any non-trivial task. They exist precis
 | [deprecate-service.md](deprecate-service.md) | Retiring an application gracefully |
 | [local-dev.md](local-dev.md) | Running the application locally with the right tooling |
 | [set-up-freyja.md](set-up-freyja.md) | Letting Freyja review and merge Dependabot PRs |
+| [connect-verifone-docs-mcp.md](connect-verifone-docs-mcp.md) | Giving a coding agent access to Verifone PSDK documentation through the Verifone MCP server |
 
 ## How a playbook is structured
 

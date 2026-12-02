@@ -67,6 +67,7 @@ https://raw.githubusercontent.com/entur/ai/main/CONVENTIONS.md
 | Expose service on a custom domain | `guides/playbooks/add-custom-domain.md` |
 | Handle a critical incident | Entur Kompass MCP resource `kompass://guide/incident-response` (authenticated Entur users only) |
 | Run on Cloud Run instead of GKE (documented exception) | `guides/playbooks/cloud-run-service.md` |
+| Connect the Verifone docs MCP server (PSDK documentation) | `guides/playbooks/connect-verifone-docs-mcp.md` |
 
 ## Platform capability index
 

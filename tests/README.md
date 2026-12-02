@@ -65,6 +65,7 @@ go run . --model sonnet
 | 31-security-review-threat-model-activation | Security review: light STRIDE/LINDDUN tags in ordinary reviews (`not assessed` stays distinct from `none justified`), triage offers but does not produce the full view, full view only on explicit request, scoped STRIDE-only and DFD-only output, one dual-tagged disclosure finding, traceability/privacy tension |
 | 32-security-review-threat-model-evidence | Security review: four DFD flow statuses, unknown personal data stays unknown, no invented course flows, ordinary-processing privacy gate, SKILL.md loading rule requires the reference for an ordinary privacy candidate but not for tagging a straightforward finding, no legal conclusion |
 | 33-security-review-threat-model-handoff | Security review: Critical kept beside the High course band, numeric matrix only when supplied, pending team decisions, honest `C1`/`V1`/`ok`/`n/a`/`?` coverage cells split by path |
+| 34-verifone-mcp-setup | Verifone docs MCP: the `/auth` URL (not the public endpoint), PSDK rights checked on the account, only public information in queries |
 
 ## CLI Options
 
