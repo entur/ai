@@ -89,6 +89,7 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | Handle a critical incident | Entur Kompass MCP resource `kompass://guide/incident-response` (authenticated Entur users only) |
 | Run the service locally | [playbooks/local-dev.md](guides/playbooks/local-dev.md) |
 | Let Freyja review and merge Dependabot PRs | [playbooks/set-up-freyja.md](guides/playbooks/set-up-freyja.md) |
+| Connect the Verifone docs MCP server (PSDK documentation) | [playbooks/connect-verifone-docs-mcp.md](guides/playbooks/connect-verifone-docs-mcp.md) |
 | Run on Cloud Run instead of GKE (off golden path) | [playbooks/cloud-run-service.md](guides/playbooks/cloud-run-service.md) |
 
 ### Platform capabilities (what the platform provides)
