@@ -54,7 +54,7 @@ locals {
 # ALWAYS use the Entur Terraform module for Cloud SQL, never a raw
 # google_sql_database_instance resource -- see terraform-modules.md.
 module "postgresql" {
-  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1"
+  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2"
   init      = module.init
   databases = ["mydb"]
 

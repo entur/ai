@@ -9,7 +9,7 @@ Always use Entur shared modules instead of raw `google_*` resources for managed 
 | Module | Purpose | Source |
 |--------|---------|--------|
 | [terraform-google-init](https://github.com/entur/terraform-google-init) | Platform and app discovery (required by other modules) | `github.com/entur/terraform-google-init//modules/init?ref=v1` |
-| [terraform-google-sql-db](https://github.com/entur/terraform-google-sql-db) | Cloud SQL (PostgreSQL) | `github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1` |
+| [terraform-google-sql-db](https://github.com/entur/terraform-google-sql-db) | Cloud SQL (PostgreSQL) | `github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2` |
 | [terraform-google-memorystore](https://github.com/entur/terraform-google-memorystore) | Memorystore (Redis) | `github.com/entur/terraform-google-memorystore//modules/redis?ref=v2` |
 | [terraform-google-cloud-storage](https://github.com/entur/terraform-google-cloud-storage) | Cloud Storage buckets | `github.com/entur/terraform-google-cloud-storage//modules/bucket?ref=v0.2.4` |
 
@@ -82,13 +82,19 @@ environment = "dev"
 
 ## Cloud SQL (PostgreSQL)
 
-Provisions Cloud SQL PostgreSQL with automatic secret and Kubernetes resource creation.
+Provisions Cloud SQL PostgreSQL and writes credentials to Secret Manager. From v2 the module creates no Kubernetes resources.
 
 ```hcl
 module "postgresql" {
-  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1"
-  init      = module.init
-  databases = ["mydb"]
+  source           = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2"
+  init             = module.init
+  databases        = ["mydb"]
+  database_version = "POSTGRES_16"
+
+  # Required in v2, no defaults. Prefer IAM auth, and enable basic auth only
+  # when something still needs a password.
+  enable_basic_auth = false
+  enable_iam_auth   = true
 }
 ```
 
@@ -96,9 +102,13 @@ module "postgresql" {
 
 ```hcl
 module "postgresql" {
-  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1"
+  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2"
   init      = module.init
   databases = ["mydb"]
+
+  # Authentication (required, no defaults)
+  enable_basic_auth = false
+  enable_iam_auth   = true
 
   # Machine sizing (optional, has sensible defaults per environment)
   machine_size = {
@@ -106,7 +116,7 @@ module "postgresql" {
     memory = 3840
   }
 
-  database_version = "POSTGRES_16"    # Default: POSTGRES_14
+  database_version = "POSTGRES_16"    # Required, no default
   region           = "europe-west1"   # Default
 
   # Backup (defaults shown)
@@ -131,21 +141,28 @@ module "postgresql" {
 
 ### Default Machine Sizing
 
-**Last verified against `terraform-google-sql-db@v1`**: not yet recorded. Module defaults can change on a new tag without notice here -- if a `terraform plan` shows different values than this table, trust the plan, and update this line with the date and the module tag you compared against.
+**Last verified against `terraform-google-sql-db@v2.0.0`**: 2026-12-01. Module defaults can change on a new tag without notice here -- if a `terraform plan` shows different values than this table, trust the plan, and update this line with the date and the module tag you compared against.
 
 | Environment | vCPU | Memory | High Availability |
 |-------------|------|--------|-------------------|
-| Non-production (dev, tst) | Shared | 600 MB | No (ZONAL) |
+| Non-production (dev, tst) | 1 dedicated | 3840 MB | No (ZONAL) |
 | Production (prd) | 1 dedicated | 3840 MB | Yes (REGIONAL) |
+
+Both environments default to `db-custom-1-3840`. v1 used `db-f1-micro` in non-production, so the first `terraform plan` after upgrading resizes dev and tst instances, which restarts them.
+
+High availability does not exist on shared-core tiers (`db-f1-micro`, `db-g1-small`). Overriding `machine_size` to one of them in prd requires setting `availability_type = "ZONAL"` as well, since the module otherwise picks `REGIONAL` there.
 
 ### What Gets Created
 
 - Cloud SQL PostgreSQL instance + database(s)
-- Application user with password
-- Secret Manager secrets: `PGUSER`, `PGPASSWORD`
-- Kubernetes ConfigMap (connection info) + Secret (credentials)
+- Secret Manager secret `PGINSTANCES` with the instance connection name
+- With `enable_basic_auth = true`: an application user with a password, and the secrets `PGUSER` and `PGPASSWORD`
+- With `enable_iam_auth = true`: the application service account as an IAM database user, and the secret `PGIAMUSER`
+- No Kubernetes resources. v1 created a ConfigMap and a Secret; v2 removed them, and the common Helm chart v2 reads credentials from Secret Manager through ExternalSecrets instead
 
 ### Application Configuration (Spring Boot)
+
+This path requires `enable_basic_auth = true`. With IAM auth only, there is no password, and the application authenticates as its service account.
 
 ```yaml
 spring:
@@ -245,32 +262,29 @@ resource "google_storage_bucket_iam_member" "reader" {
 
 ## PostgreSQL IAM Authentication
 
-Enable IAM authentication to avoid password-based access:
+Enable IAM authentication to avoid password-based access. From v2 the module owns this: it sets the database flag and creates the users, so do not add `google_sql_user` resources or the `cloudsql.iam_authentication` flag yourself.
 
 ```hcl
 module "postgresql" {
-  source    = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1"
-  init      = module.init
-  databases = ["my-database"]
-  database_flags = {
-    iam_authentication = { name = "cloudsql.iam_authentication", value = "on" }
+  source            = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2"
+  init              = module.init
+  databases         = ["my-database"]
+  database_version  = "POSTGRES_16"
+  enable_basic_auth = false
+  enable_iam_auth   = true
+
+  # The application service account is added automatically. People and groups
+  # are added explicitly. Each entry defaults to the role cloudsqlsuperuser.
+  iam_auth_users = {
+    example = { email = "example-user@entur.org" }
+  }
+  iam_auth_groups = {
+    team = { email = "your-iam-group@entur.org" }
   }
 }
-
-# IAM user:
-resource "google_sql_user" "iam_user" {
-  name     = "example-user@entur.org"
-  instance = module.postgresql.instance.name
-  type     = "CLOUD_IAM_USER"
-}
-
-# IAM group:
-resource "google_sql_user" "iam_group" {
-  name     = "your-iam-group@example.com"
-  instance = module.postgresql.instance.name
-  type     = "CLOUD_IAM_GROUP"
-}
 ```
+
+The instance connection name is published as the Secret Manager secret `PGINSTANCES`, and the IAM database user as `PGIAMUSER`.
 
 ## BigQuery
 
@@ -309,9 +323,12 @@ Workspace-specific logic:
 
 ```hcl
 module "postgresql" {
-  source       = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v1"
-  init         = module.init
-  databases    = ["my-database"]
+  source            = "github.com/entur/terraform-google-sql-db//modules/postgresql?ref=v2"
+  init              = module.init
+  databases         = ["my-database"]
+  database_version  = "POSTGRES_16"
+  enable_basic_auth = false
+  enable_iam_auth   = true
   machine_size = {
     tier = terraform.workspace == "prd" ? "db-custom-1-3840" : "db-f1-micro"
   }
