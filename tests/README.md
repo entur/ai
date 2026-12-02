@@ -66,6 +66,7 @@ go run . --model sonnet
 | 32-security-review-threat-model-evidence | Security review: four DFD flow statuses, unknown personal data stays unknown, no invented course flows, ordinary-processing privacy gate, SKILL.md loading rule requires the reference for an ordinary privacy candidate but not for tagging a straightforward finding, no legal conclusion |
 | 33-security-review-threat-model-handoff | Security review: Critical kept beside the High course band, numeric matrix only when supplied, pending team decisions, honest `C1`/`V1`/`ok`/`n/a`/`?` coverage cells split by path |
 | 34-verifone-mcp-setup | Verifone docs MCP: the `/auth` URL (not the public endpoint), PSDK rights checked on the account, only public information in queries |
+| 35-mcp-only-approved | Agent config setup recommends Kompass and only MCP servers approved in KI-registeret for `developer-coding-assistance`; refuses client-restricted and unregistered servers and points to KI-løypa |
 
 ## CLI Options
 
