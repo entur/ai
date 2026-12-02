@@ -175,7 +175,7 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
 
 8. **Front the service with a global HTTPS load balancer and grant the public-invoker binding.** team-plattform owns the `entur.{no,io,org}` DNS zones and only attaches A records to a stable IP, so the Cloud Run service must sit behind an LB that has one. Cloud Run's built-in `*.run.app` URL and `google_cloud_run_domain_mapping` are **not** valid paths — the latter requires Search Console domain ownership the platform does not grant.
 
-   Ingress and authorization are separate: `run.googleapis.com/ingress: all` (step 4) controls which *network paths* can reach the service, but every request is still authorized by IAM. For the LB's unauthenticated `curl`/browser traffic in **Verify** to succeed, the Cloud Run service itself needs `roles/run.invoker` granted to `allUsers`:
+   Ingress and authorization are separate: `run.googleapis.com/ingress: all` (step 4) controls which *network paths* can reach the service, but every request is still authorized by IAM. For the LB's unauthenticated `curl`/browser traffic in **Verify** to succeed, the Cloud Run service itself needs `roles/run.invoker` granted to `allUsers`. This applies to a serverless NEG **without** IAP in front of it — if the service is gated by IAP, skip this binding and read step 9 first:
 
    ```hcl
    resource "google_cloud_run_service_iam_member" "public_invoker" {
@@ -187,7 +187,7 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
    }
    ```
 
-   This is the "public-invoker binding" referenced in step 9 — provision it alongside the LB chain, not the direct `*.run.app` URL, so anonymous access is scoped through the LB path your ingress/network policy expects.
+   This is the "public-invoker binding" referenced in step 10 — provision it alongside the LB chain, not the direct `*.run.app` URL, so anonymous access is scoped through the LB path your ingress/network policy expects.
 
    Provision the full LB chain in Terraform: a `google_compute_global_address` (the static IPv4 to share), a `google_compute_region_network_endpoint_group` of type `SERVERLESS` pointing at the Cloud Run service by name, a `google_compute_backend_service`, a `google_compute_url_map`, a `google_compute_managed_ssl_certificate` for the hostname, a `google_compute_target_https_proxy`, and a `google_compute_global_forwarding_rule` on port 443. Expose the IP via an output so team-plattform can read it:
 
@@ -199,17 +199,77 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
 
    Managed SSL certificates cannot be edited in place. Wrap the cert's name in a `random_id` suffix with `lifecycle { create_before_destroy = true }` so a domain change can rotate the cert without a window where the HTTPS proxy has no cert attached.
 
-9. **Expect a one-time failure cycle on first deploy.** The dependencies between Cloud Run, the LB, and cross-project Artifact Registry IAM cannot be satisfied in a single pass — the actual order is deploy → fail → terraform → fail → team-plattform → deploy → success. Walk through it:
+9. **Gate the load balancer with Identity-Aware Proxy (internal services).** When only Entur accounts should reach the service, put IAP on the backend service, not on the Cloud Run service. `*.run.app` is not a valid path at Entur, so the LB is where the gate belongs. Enable `iap.googleapis.com` in step 3, then:
 
-   1. **First CD run fails** on the image. Neither the CD service account, the Cloud Run Service Agent nor the runtime SA have `roles/artifactregistry.reader` on `entur-system-1287` yet: the deploy is denied `downloadArtifacts`, or the revision cannot pull the image.
-   2. **First `terraform apply` of the LB chain fails** for the same generation. The serverless NEG and the public-invoker binding reference the Cloud Run service by name, but no service exists yet.
-   3. **Open (or chase) the team-plattform ticket from step 6** with the runtime SA, Cloud Run Service Agent and CD service account emails. Wait for the grant.
-   4. **Re-run CD.** It succeeds. The Cloud Run service is created.
-   5. **Re-run `terraform apply`.** The LB chain comes up; the managed cert enters `PROVISIONING`.
-   6. **Open a second team-plattform ticket** in [#talk-utviklerplattform](https://entur.slack.com/archives/talk-utviklerplattform) with the LB IPv4 (`terraform output lb_ipv4`) and the hostname under `entur.{no,io,org}`. Reference [add-custom-domain.md → Off the golden path](add-custom-domain.md#off-the-golden-path).
-   7. **Once team-plattform attaches the A record**, Google validates the managed cert (15–60 min) and it flips to `ACTIVE`.
+   ```hcl
+   resource "google_compute_backend_service" "lb_backend" {
+     # ... as in step 8
+     iap {
+       enabled = true
+     }
 
-   Subsequent deploys are one-shot — this cycle only happens on initial bootstrap.
+     # IAP writes the generated client id back onto the resource.
+     lifecycle {
+       ignore_changes = [iap[0].oauth2_client_id]
+     }
+   }
+
+   resource "google_iap_web_backend_service_iam_member" "entur_users" {
+     project             = "ent-${var.app_id}-${var.environment}"
+     web_backend_service = google_compute_backend_service.lb_backend.name
+     role                = "roles/iap.httpsResourceAccessor"
+     member              = "domain:entur.org"
+   }
+   ```
+
+   Leave `oauth2_client_id` and `oauth2_client_secret` unset. The IAP OAuth Admin APIs behind `google_iap_brand` and `google_iap_client` were deprecated on 2025-01-22 and shut down on 2026-03-19, so a new project has to use the Google-managed client. The consent screen is Internal for a Workspace organisation; its display name and support address are edited in the console under **Security → Identity-Aware Proxy → OAuth consent screen**.
+
+   **The identity that runs `terraform apply` needs `roles/iap.admin`** on the project, for `iap.webBackendServices.setIamPolicy`. It is not on the [assignable role list](../platform/iam-roles.md), so request it in [#talk-utviklerplattform](https://entur.slack.com/archives/talk-utviklerplattform). A plan cannot catch this: the backend service does not exist yet, so Terraform never reads its IAM policy, and the first apply creates the rest of the chain and then fails on this one resource with `Error 403: The caller does not have permission`.
+
+   **IAP invokes Cloud Run as its own service agent**, `service-<PROJECT_NUMBER>@gcp-sa-iap.iam.gserviceaccount.com`, and that agent does not exist in a project until something asks for it. Without it the sign-in ends in `The IAP service account is not provisioned` after everything else looks correct. Create it, and wait before binding it, because a fresh service agent is not visible to IAM straight away:
+
+   ```hcl
+   resource "google_project_service_identity" "iap" {
+     provider = google-beta
+     project  = "ent-${var.app_id}-${var.environment}"
+     service  = "iap.googleapis.com"
+   }
+
+   # A binding issued in the same second fails with
+   # "Service account ... does not exist".
+   resource "time_sleep" "iap_identity" {
+     depends_on      = [google_project_service_identity.iap]
+     create_duration = "60s"
+   }
+
+   resource "google_cloud_run_v2_service_iam_member" "iap_invoker" {
+     project    = "ent-${var.app_id}-${var.environment}"
+     location   = "europe-west1"
+     name       = "<repo-name>"
+     role       = "roles/run.invoker"
+     member     = google_project_service_identity.iap.member
+     depends_on = [time_sleep.iap_identity]
+   }
+   ```
+
+   `google_project_service_identity` exists only in the `google-beta` provider, so add it to `required_providers` next to `google`.
+
+   With IAP in front, **leave out the `allUsers` binding from step 8**. The request that reaches Cloud Run carries the service agent's token, not an anonymous call, so `allUsers` buys nothing and costs the second gate: without it, both the ingress restriction and IAM have to be defeated, instead of the ingress restriction alone.
+
+   Set `run.googleapis.com/ingress: internal-and-cloud-load-balancing` in `cloudrun.yaml` so the `*.run.app` URL cannot go around the gate. If an `allUsers` binding does exist, deploy the ingress lock **before** granting it, never after: the two live in different workflows, and the other order leaves the service open to anyone on `run.app` in between.
+
+10. **Expect a one-time failure cycle on first deploy.** The dependencies between Cloud Run, the LB, and cross-project Artifact Registry IAM cannot be satisfied in a single pass — the actual order is deploy → fail → terraform → fail → team-plattform → deploy → success. Walk through it:
+
+    1. **First CD run fails** on the image. Neither the CD service account, the Cloud Run Service Agent nor the runtime SA have `roles/artifactregistry.reader` on `entur-system-1287` yet: the deploy is denied `downloadArtifacts`, or the revision cannot pull the image.
+    2. **First `terraform apply` of the LB chain fails** for the same generation. The serverless NEG and the public-invoker binding reference the Cloud Run service by name, but no service exists yet.
+    3. **Open (or chase) the team-plattform ticket from step 6** with the runtime SA, Cloud Run Service Agent and CD service account emails. Wait for the grant.
+    4. **Re-run CD.** It succeeds. The Cloud Run service is created.
+    5. **Re-run `terraform apply`.** The LB chain comes up; the managed cert enters `PROVISIONING`.
+    6. **Open a second team-plattform ticket** in [#talk-utviklerplattform](https://entur.slack.com/archives/talk-utviklerplattform) with the LB IPv4 (`terraform output lb_ipv4`) and the hostname under `entur.{no,io,org}`. Reference [add-custom-domain.md → Off the golden path](add-custom-domain.md#off-the-golden-path).
+    7. **Once team-plattform attaches the A record**, Google validates the managed cert (15–60 min) and it flips to `ACTIVE`.
+    8. **With IAP (step 9), add two more rounds**: the apply that creates the backend service fails on the IAP IAM binding until `roles/iap.admin` is granted, and the sign-in fails until the IAP service agent exists.
+
+    Subsequent deploys are one-shot — this cycle only happens on initial bootstrap.
 
 ## Verify
 
@@ -218,6 +278,13 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
 - `curl -s -o /dev/null -w "%{http_code}\n" --resolve "<hostname>:443:$(terraform output -raw lb_ipv4)" https://<hostname>/health/liveness` returns `200`. This works before DNS propagates because `--resolve` bypasses the resolver.
 - In the GCP console under **Network services → Load balancing → Certificates** the managed cert status is `ACTIVE`.
 - Public DNS resolves the hostname to the LB IP and the URL returns `200` in a browser without a certificate warning.
+
+With IAP (step 9), the `200` checks above become a `302` to the Google sign-in, and these apply as well:
+
+- An unauthenticated `curl https://<hostname>/` returns `302` to `accounts.google.com`, with `ssl_verify_result=0`.
+- A request straight to the `*.run.app` URL returns `404` even with a valid identity token, once ingress is locked. Ingress rejects before IAM is consulted, so a valid token does not help — that `404` is the proof the gate cannot be bypassed.
+- `gcloud run services get-iam-policy <repo-name>` lists the IAP service agent, and nothing else, under `roles/run.invoker`.
+- Signing in with an `@entur.org` account in a browser reaches the service. This is the only end-to-end check there is: the Google-managed OAuth client refuses programmatically minted ID tokens, so the last step cannot be scripted.
 
 If the managed cert stays in `FAILED_NOT_VISIBLE` after an hour with the A record in place, force a fresh provisioning attempt: `terraform apply -replace=random_id.cert_suffix`.
 
