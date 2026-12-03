@@ -9,7 +9,8 @@
 ### Before Opening a PR
 
 - [ ] Code compiles and all tests pass locally
-- [ ] New code has appropriate test coverage
+- [ ] New behaviour has tests for what it changes (Go: [go.md](go.md#lean-go))
+- [ ] Ran the [deletion pass](#deletion-pass)
 - [ ] PR title follows Conventional Commits format `<type>(<scope>): <description>` (validated by CI)
 - [ ] PR description explains **what** and **why**
 - [ ] Large changes broken into smaller PRs
@@ -80,11 +81,11 @@ See [sql.md](sql.md) for the full guideline.
 
 ### Testing
 
-- New functionality has tests
+- New behaviour has tests for what it changes; no test repeats one at another layer
 - Tests verify behavior, not implementation
 - Mocks at boundaries only, not for internal classes
 - All tests are deterministic and reproducible
-- Integration tests use testcontainers for all external dependencies
+- Integration tests use a real dependency where its behaviour matters (Testcontainers for databases and message brokers)
 
 ### Observability
 
@@ -100,6 +101,29 @@ See [sql.md](sql.md) for the full guideline.
 - Use prefixes: `nit:`, `question:`, `blocker:`
 - Approve with minor comments when overall approach is sound
 - Review within one business day
+
+### Blocking Findings
+
+- A finding blocks the merge only with a reachable trigger: an entry point and a concrete input, a deployment or plan path, or a demonstrated violation of a documented contract.
+- Fix a blocking finding the smallest way, and prove the fix with the cheapest check that fails before it. A regression test goes in the test file for that behaviour, never in a file named after a review round. A lint, policy or plan check goes in its own configuration.
+- Everything else is a suggestion (`nit:`, `question:`) or a residual risk listed in the PR description. Do **not** turn hypothetical hardening into code unless the author agrees.
+
+## Deletion Pass
+
+Run it on the whole branch before you hand over or approve a change, especially one written by an AI agent:
+
+1. For every added function, type, option, branch, helper, test and documentation paragraph, ask what breaks without it. Remove it if no caller, contract, security boundary or observed failure needs it.
+2. Merge duplicate test cases, and prefer the standard library to hand-written code.
+3. Re-run the checks and report the lines removed.
+4. Report growth separately for production code, tests, test support and documentation. These signals call for a short note on scope in the PR description, never an automatic rejection: about 400 or more hand-written added lines, more than five packages, more than two test lines per production line, or more documentation lines than production lines.
+
+Size line for a Go repository:
+
+```bash
+git diff --numstat origin/main...HEAD -- . ':!**/testdata/**' ':!go.sum' | awk '
+  $3~/_test\.go$/{t+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
+  END{printf "prod +%d test +%d docs +%d test:prod %.1f\n",p,t,d,(p?t/p:0)}'
+```
 
 ## CI Checks
 

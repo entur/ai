@@ -15,6 +15,8 @@ Go conventions for Entur applications. Read [CONVENTIONS.md](../../CONVENTIONS.m
 
 ## Project Structure
 
+The layout below is for services. Create only the packages you need now; libraries do not get service layers to match it.
+
 ```text
 my-service/
   cmd/
@@ -99,13 +101,75 @@ Use handler structs with service and logger dependencies, created via constructo
 
 Use environment variables for all configuration. Use `caarlos0/env` struct tags (e.g., `env:"PORT" envDefault:"8080"`) or `os.Getenv`. Create a `Config` struct and a `Load()` function that returns `(*Config, error)`.
 
-## Testing
+## Lean Go
 
-- Use `testing` package with `t.Run` for subtests
-- Use `testify/require` for fatal assertions, `testify/assert` for non-fatal
-- Use table-driven tests for multiple input scenarios
-- Write mocks by hand or use `testify/mock`
-- Use `testcontainers-go` for integration tests with databases
+Most new Go code at Entur is written with AI agents, and they add code, options and tests readily. Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [code-review.md](code-review.md#deletion-pass).
+
+### Implementation
+
+- **Implement what was asked.** Remove unused scaffolding before handing over. Do **not** add features, options, files or tests the task did not ask for.
+- **No API without a caller.** Add an exported identifier, option, interface, package or test seam only for a caller or boundary that exists in the same change. In a library, name the consuming module and draft its change (an untracked `go.work`) before releasing. An `Example` function alone is not a caller. Do **not** define an interface on the implementing side "for mocking" (Go Code Review Comments).
+- **Least mechanism.** Use a language construct first, then the standard library, then a dependency the module already has. A new module, test-only ones included, needs a stated reason in the PR. A repository rule that forbids dependencies wins. If a project rule forces hand-written code, change the rule.
+- **Validate at trust boundaries:** input, configuration, and values returned by interfaces a caller can implement. Inside the package, rely on the invariants your constructors establish and state them in the doc comment. Do **not** add branches or tests for states the exported API cannot produce.
+
+```go
+// Correct: the standard library formats the escape.
+fmt.Fprintf(&b, `\u{%04X}`, r)
+```
+
+```go
+// Wrong: hand-written hex digits re-implement fmt.
+const digits = "0123456789ABCDEF"
+for j := n - 1; j >= 0; j-- {
+ b.WriteByte(digits[r>>(4*j)&0xf])
+}
+```
+
+### What to Test
+
+- **Test what matters:** changed exported behaviour; security and trust boundaries (authorization, parsers and decoders, output escaping); a regression test for each real bug; failure modes callers branch on (sentinel errors, unknown outcomes, cancellation). Say in the PR what existing tests did not already protect.
+- **Test each invariant once**, in the package that owns it, through the exported API where you can. Add an integration test only for a wiring risk unit tests cannot show. Test unexported code only when it is a self-contained algorithm.
+- **Derive expected values independently** of the code under test: by hand, from a specification, or from another implementation. Check errors with `errors.Is` and `errors.As`, never by comparing strings. Assert exact text or bytes only for a wire or safety contract.
+- **Do not test the text of documentation, workflow files, Terraform or Go source.** Use `gofmt`, `go vet`, `golangci-lint`, `actionlint` or a policy check instead. A semantic check of a security invariant, such as an IAM scope or an import boundary, is fine when no native tool covers it.
+- **Coverage** (`go test -cover`) shows untested code. It is not a target.
+
+### How to Test
+
+- Use the standard `testing` package. Report `got` and `want` in the Test function.
+- Use one table with `t.Run` for cases that share logic, and separate Test functions when the logic differs.
+- Setup helpers call `t.Helper()`. Do **not** use assertion libraries such as testify (Go FAQ, Google Go Style Guide). Use `cmp.Diff` only where `github.com/google/go-cmp` is already a dependency.
+- Write small fakes by hand at boundaries you do not own (HTTP clients, cloud APIs). Do **not** use mock generators or `testify/mock`.
+- Pick the form for the guarantee: `Example` functions for usage, fuzz tests for parsers and decoders, golden files for wire formats, `testing/synctest` for time and timeouts, `httptest` at HTTP boundaries, Testcontainers for a database whose behaviour matters ([Postgres](#postgres-cloud-sql), [Redis](#redis-memorystore)).
+
+```go
+func TestParseInterval(t *testing.T) {
+ tests := []struct {
+  in   string
+  want time.Duration
+ }{
+  {"90s", 90 * time.Second},
+  {"1h30m", 90 * time.Minute},
+ }
+ for _, tt := range tests {
+  t.Run(tt.in, func(t *testing.T) {
+   got, err := ParseInterval(tt.in)
+   if err != nil {
+    t.Fatalf("ParseInterval(%q): %v", tt.in, err)
+   }
+   if got != tt.want {
+    t.Errorf("ParseInterval(%q) = %v, want %v", tt.in, got, tt.want)
+   }
+  })
+ }
+}
+```
+
+```go
+// Wrong: an assertion library, and a test that pins documentation text.
+require.Equal(t, want, got)
+doc, _ := os.ReadFile("../../docs/tools.md")
+require.Contains(t, string(doc), "## read_logs")
+```
 
 ## Postgres (Cloud SQL)
 
