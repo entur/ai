@@ -103,12 +103,12 @@ Use environment variables for all configuration. Use `caarlos0/env` struct tags 
 
 ## Lean Go
 
-Most new Go code at Entur is written with AI agents, and they add code, options and tests readily. Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [code-review.md](code-review.md#deletion-pass).
+Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [code-review.md](code-review.md#deletion-pass).
 
 ### Implementation
 
 - **Implement what was asked.** Remove unused scaffolding before handing over. Do **not** add features, options, files or tests the task did not ask for.
-- **No API without a caller.** Add an exported identifier, option, interface, package or test seam only for a caller or boundary that exists in the same change. In a library, name the consuming module and draft its change (an untracked `go.work`) before releasing. An `Example` function alone is not a caller. Do **not** define an interface on the implementing side "for mocking" (Go Code Review Comments).
+- **No speculative API.** Add an exported identifier, option, interface, package or test seam only for a present caller or boundary. In a library, name the consuming module and draft its change (an untracked `go.work`) before releasing. An `Example` function alone is not demand. Do **not** define an interface on the implementing side "for mocking" (Go Code Review Comments).
 - **Least mechanism.** Use a language construct first, then the standard library, then a dependency the module already has. A new module, test-only ones included, needs a stated reason in the PR. A repository rule that forbids dependencies wins. If a project rule forces hand-written code, change the rule.
 - **Validate at trust boundaries:** input, configuration, and values returned by interfaces a caller can implement. Inside the package, rely on the invariants your constructors establish and state them in the doc comment. Do **not** add branches or tests for states the exported API cannot produce.
 
@@ -130,15 +130,14 @@ for j := n - 1; j >= 0; j-- {
 - **Test what matters:** changed exported behaviour; security and trust boundaries (authorization, parsers and decoders, output escaping); a regression test for each real bug; failure modes callers branch on (sentinel errors, unknown outcomes, cancellation). Say in the PR what existing tests did not already protect.
 - **Test each invariant once**, in the package that owns it, through the exported API where you can. Add an integration test only for a wiring risk unit tests cannot show. Test unexported code only when it is a self-contained algorithm.
 - **Derive expected values independently** of the code under test: by hand, from a specification, or from another implementation. Check errors with `errors.Is` and `errors.As`, never by comparing strings. Assert exact text or bytes only for a wire or safety contract.
-- **Do not test the text of documentation, workflow files, Terraform or Go source.** Use `gofmt`, `go vet`, `golangci-lint`, `actionlint` or a policy check instead. A semantic check of a security invariant, such as an IAM scope or an import boundary, is fine when no native tool covers it.
+- **Do not test the text of documentation, workflow files, Terraform or Go source.** Use `gofmt`, `go vet`, `golangci-lint`, `actionlint` or a policy check instead. A semantic check of a security invariant, such as an IAM scope, is fine when no native tool covers it. Import-graph and shipped-artifact checks are also allowed. Retire an existing guard, together with its instruction, only once its safety property is covered elsewhere.
 - **Coverage** (`go test -cover`) shows untested code. It is not a target.
 
 ### How to Test
 
 - Use the standard `testing` package. Report `got` and `want` in the Test function.
 - Use one table with `t.Run` for cases that share logic, and separate Test functions when the logic differs.
-- Setup helpers call `t.Helper()`. Do **not** use assertion libraries such as testify (Go FAQ, Google Go Style Guide). Use `cmp.Diff` only where `github.com/google/go-cmp` is already a dependency.
-- Write small fakes by hand at boundaries you do not own (HTTP clients, cloud APIs). Do **not** use mock generators or `testify/mock`.
+- Setup helpers call `t.Helper()`. Do **not** use assertion libraries such as testify (Go FAQ, Google Go Style Guide).
 - Pick the form for the guarantee: `Example` functions for usage, fuzz tests for parsers and decoders, golden files for wire formats, `testing/synctest` for time and timeouts, `httptest` at HTTP boundaries, Testcontainers for a database whose behaviour matters ([Postgres](#postgres-cloud-sql), [Redis](#redis-memorystore)).
 
 ```go
@@ -200,7 +199,7 @@ Use [`golang-migrate`](https://github.com/golang-migrate/migrate) with migration
 
 ### Testing
 
-Use `testcontainers-go` with the `postgres` module and run migrations during test setup so a broken migration fails CI rather than a deploy.
+When a test depends on PostgreSQL semantics or validates migrations, use a real PostgreSQL instance, for example `testcontainers-go` with its `postgres` module. Run migrations during setup so a broken migration fails CI rather than a deploy. For other cases, follow [What to Test](#what-to-test).
 
 ## Redis (Memorystore)
 
@@ -228,7 +227,7 @@ Include Redis in readiness only if it's a **private resource owned by this servi
 
 ### Testing
 
-Use `testcontainers-go` for Redis integration tests. Create a helper `setupRedis(t *testing.T) *redis.Client` that starts a `redis:7-alpine` container, waits for the port, and returns a connected client. Use `t.Cleanup` for container termination.
+When a test depends on Redis semantics, use a real Redis instance, for example `testcontainers-go` with a `redis:7-alpine` container. Use `t.Cleanup` for container termination, and share a setup helper only when several tests need it. For other cases, follow [What to Test](#what-to-test).
 
 ## Prometheus Metrics
 

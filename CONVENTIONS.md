@@ -163,7 +163,7 @@ raise Exception("not found")
 
 ### Test Pyramid
 
-- **Unit tests**: test behaviour through public APIs. Coverage reports show untested code; coverage is not a target.
+- **Unit tests**: verify observable behaviour. Coverage reports show untested code; coverage is not a target.
 - **Integration tests**: test interactions between components (database, external services). Use testcontainers or embedded services.
 - **Contract tests**: validate API contracts between services.
 - **End-to-end tests**: minimal set for critical user journeys only.
@@ -308,11 +308,7 @@ What other options were considered and why were they rejected?
 
 ### When to Write an ADR
 
-- Choosing a framework, library, or tool over alternatives
-- Changing the architecture pattern (e.g., from ORM to SQL-DSL)
-- Adopting a new development workflow (e.g., contract-first API design)
-- Any decision that future developers would question or need context for
-- Not for a change its PR description explains: an ADR records a lasting architecture, compatibility or trust decision
+- Write an ADR only for a lasting architecture, compatibility or trust decision, for example choosing a framework over alternatives, changing the architecture pattern (e.g., from ORM to SQL-DSL), or adopting a new development workflow (e.g., contract-first API design). Record routine implementation choices in the pull request.
 
 ## PR Templates
 

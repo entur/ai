@@ -115,14 +115,15 @@ Run it on the whole branch before you hand over or approve a change, especially 
 1. For every added function, type, option, branch, helper, test and documentation paragraph, ask what breaks without it. Remove it if no caller, contract, security boundary or observed failure needs it.
 2. Merge duplicate test cases, and prefer the standard library to hand-written code.
 3. Re-run the checks and report the lines removed.
-4. Report growth separately for production code, tests, test support and documentation. These signals call for a short note on scope in the PR description, never an automatic rejection: about 400 or more hand-written added lines, more than five packages, more than two test lines per production line, or more documentation lines than production lines.
+4. Report growth separately for production code, tests, test support and documentation. These signals call for a short note on scope in the PR description, never an automatic rejection: about 400 or more hand-written added lines, more than five packages, test plus test-support lines more than twice the production lines, or more documentation lines than production lines. Keep generated changes out of the count.
 
-Size line for a Go repository:
+Size line for a Go repository. `SUPPORT` matches test-support packages, which by Go convention end in `test` (`httptest`, `mcpkittest`); adjust it to the repository:
 
 ```bash
-git diff --numstat origin/main...HEAD -- . ':!**/testdata/**' ':!go.sum' | awk '
-  $3~/_test\.go$/{t+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
-  END{printf "prod +%d test +%d docs +%d test:prod %.1f\n",p,t,d,(p?t/p:0)}'
+SUPPORT='(^|/)[a-z0-9]+test/'
+git diff --numstat origin/main...HEAD -- . ':!**/testdata/**' ':!go.sum' | awk -v s="$SUPPORT" '
+  $3~/_test\.go$/{t+=$1;next} $3~/\.go$/&&$3~s{u+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
+  END{printf "prod +%d tests +%d support +%d docs +%d (tests+support):prod %.1f\n",p,t,u,d,(p?(t+u)/p:0)}'
 ```
 
 ## CI Checks
