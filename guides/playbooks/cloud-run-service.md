@@ -129,7 +129,7 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
    }
    ```
 
-   See [iam-roles.md](../platform/iam-roles.md) for the Entur-assignable role list. Do not grant blanket `roles/editor` or project-level `roles/run.admin`.
+   From Terraform, only roles in `assignable_iam_roles` (`terraform/modules/modules/app_gcp_base/variables.tf` in `entur/tf-gcp-apps`) can be granted at project level; read the list there (Entur Kompass MCP resource `kompass://guide/iam-roles`). Do not grant blanket `roles/editor` or project-level `roles/run.admin`.
 
 6. **Ask team-plattform for Artifact Registry Reader on the central registry.** The Cloud Run service pulls images from `eu.gcr.io/entur-system-1287/`, which lives in the central `entur-system-1287` project — a different project from yours, with IAM owned by team-plattform. Three identities per environment need `roles/artifactregistry.reader` there before the first deploy can succeed:
 
@@ -230,5 +230,5 @@ If the managed cert stays in `FAILED_NOT_VISIBLE` after an hour with the A recor
 - [self-service.md](../platform/self-service.md) — `GoogleCloudApplication` manifest fields
 - [gha-workflows.md](../platform/gha-workflows.md) — reusable CI workflows the CD step builds on
 - [terraform-modules.md](../platform/terraform-modules.md) — Entur Terraform modules and `app_gcp_base` constraints
-- [iam-roles.md](../platform/iam-roles.md) — Entur-assignable role list
+- Entur Kompass MCP resource `kompass://guide/iam-roles` — where IAM roles are granted, and the Entur-assignable role list
 - The `entur/ai-portal-mcp` repository is a production worked example of every step above

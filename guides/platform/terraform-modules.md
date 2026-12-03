@@ -367,6 +367,6 @@ terraform workspace select dev
 4. **Use `module.init.app.project_id`** for the `project` field on all resources
 5. **Use environment-specific tfvars** in `terraform/env/`
 6. **Use GCS backend** for remote state (configured by platform)
-7. **Only use IAM roles from the [approved list](iam-roles.md)**
+7. **Grant the application service account's roles in the `.entur/` manifest; other project-level grants may use only roles in `assignable_iam_roles`** in `entur/tf-gcp-apps` (Entur Kompass MCP resource `kompass://guide/iam-roles`)
 8. **ALWAYS use Entur modules** for Cloud SQL and Memorystore
 9. **Run `terraform plan` in CI** and `terraform apply` in CD via `gha-terraform` workflows

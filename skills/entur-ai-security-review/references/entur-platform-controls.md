@@ -22,9 +22,11 @@ standard.
 
 - Use Entur Permission Store and Permission Client for application-level
   capability and responsibility-set authorisation where applicable.
-- Terraform IAM roles must come from the current Entur allowed-role list. Compare
-  actual bindings with documented runtime needs and flag both excessive grants
-  and misleading allow-list documentation.
+- Project-level IAM roles granted from Terraform must come from
+  `assignable_iam_roles` in `entur/tf-gcp-apps`; the application service
+  account's roles belong in the `.entur/` manifest. Compare actual bindings
+  with documented runtime needs and flag both excessive grants and misleading
+  allow-list documentation.
 - Pay special attention to `allUsers`, `allAuthenticatedUsers`, broad project
   roles, wildcard permissions, public buckets, cross-project data access, and
   runtime service accounts used as confused deputies.
