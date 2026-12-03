@@ -4,12 +4,14 @@ Define YAML manifests in the repository's `.entur/` directory and apply through 
 
 ## How It Works
 
-1. Create/modify YAML manifests in `.entur/` (e.g. `.entur/app-<metadata.id>.yaml` for a `GoogleCloudApplication`, `.entur/github-<metadata.id>.yaml` for `GitHubActions`).
+1. Create/modify YAML manifests in `.entur/` (e.g. `.entur/app-<metadata.id>.yaml` for a `GoogleCloudApplication`, `.entur/github-<repo-name>.yaml` for `GitHubActions`, where `<repo-name>` is the `metadata.id` of the `GitHubActions` manifest).
 2. Open a PR. The orchestrator validates and presents a **plan**.
 3. Comment `entur apply` on the PR.
 4. Wait for apply to succeed, then merge.
 
-> **Agents:** ALWAYS create a new branch before you create or change any file in `.entur/`, and ALWAYS open a pull request for it -- commit, push, and run `gh pr create`. Never commit `.entur/` changes directly to `main`. Comment `entur apply` only when the user explicitly allows it for that PR: show the user the orchestrator's plan first, then run `gh pr comment <pr> --body "entur apply"`. Otherwise link the PR and tell the user to review the plan and comment `entur apply`.
+When the PR modifies several manifests, wait until the plans for **all** modified `.entur/` manifests have completed successfully before commenting `entur apply`.
+
+> **Agents:** ALWAYS create a new branch before you create or change any file in `.entur/`, and ALWAYS open a pull request for it -- commit, push, and run `gh pr create`. Never commit `.entur/` changes directly to `main`. Comment `entur apply` only when the user explicitly allows it for that PR: show the user the orchestrator's plan first, then run `gh pr comment <pr> --body "entur apply"`. Otherwise link the PR and tell the user to review the plan and comment `entur apply`. Never apply before the plans for all modified `.entur/` manifests have completed successfully.
 >
 > **New repository:** apply and merge the `.entur/` PR before you add `.github/` workflows. The workflows authenticate through the Workload Identity and GitHub environments these manifests provision, so they fail until the manifests are applied and merged.
 
@@ -18,7 +20,7 @@ Define YAML manifests in the repository's `.entur/` directory and apply through 
 - **Not yet applied**: Close the PR.
 - **Already applied**: Revert the manifest, run `entur apply` again, then merge/close.
 
-> **Warning:** For 30 days after an app is deleted, the same App ID cannot be used again. This also applies when an application manifest is removed or its `metadata.id` is changed. Agents ALWAYS show this warning before deleting an application manifest. See [deprecate-service.md](../playbooks/deprecate-service.md).
+> **Warning:** For 30 days after an app is deleted, the same App ID cannot be used again. This also applies when an application manifest is removed or its `metadata.id` is changed. Removing an environment from an application is also a deletion: show the same warning first. Agents ALWAYS show this warning before deleting an application manifest. See [deprecate-service.md](../playbooks/deprecate-service.md).
 
 ### GitHub Repository Requirements
 
@@ -40,7 +42,7 @@ The **GitHub manifest** must be applied before any **Application manifest**.
 - Manifests live in `.entur/` at repository root
 - ALWAYS use one YAML document per file (single document, no `---` separator)
 - ALWAYS name application manifests (`GoogleCloudApplication`, `GoogleCloudFirebaseApplication`, `GoogleCloudDataProject`) `.entur/app-<metadata.id>.yaml`
-- ALWAYS name `GitHubActions` manifests `.entur/github-<metadata.id>.yaml`, using the App ID of the application manifest, so both files share one identifier. The filename does not change `metadata.id` inside the `GitHubActions` manifest, which stays the repository name
+- ALWAYS name `GitHubActions` manifests `.entur/github-<repo-name>.yaml`, where `<repo-name>` is the `metadata.id` of the `GitHubActions` manifest (the repository name). One repository can host several applications, so do not use the App ID here
 - NEVER rename existing manifests in `.entur/`. The naming rules above apply to new manifests only -- leave established filenames as they are
 - NEVER write a field whose value equals the platform default (see the **Default** column in the reference tables below). Omit it instead -- for example, leave out `spec.terraform.createBackend: true`, `spec.secretManager.enabled: true`, `spec.kubernetes.enabled: true`, and `spec.auth0.internal.type: m2m`. Drop a block entirely when every field in it would be a default. Required fields (such as `spec.environments` on Application manifests) are always written, even when their value matches a default
 
@@ -93,7 +95,7 @@ When someone tries to change `metadata.id` (App ID) or `metadata.name` (App Name
 >
 > Please contact the Platform team in **#talk-utviklingsplattform** before proceeding.
 
-Do not edit either field until the user confirms they have talked to the Platform team. Changing `metadata.id` deletes and recreates all GCP projects; changing `metadata.name` renames the Kubernetes namespace.
+Do not edit either field until the user confirms they have talked to the Platform team. Changing `metadata.id` deletes and recreates all GCP projects; changing `metadata.name` deletes and recreates the Kubernetes namespace under the new name. It is not a rename: all resources in the old namespace are deleted.
 
 ## Environments
 
@@ -208,7 +210,7 @@ Provisions GCP projects and related resources. Three kinds: `GoogleCloudApplicat
 |-------|------|----------|-------------|
 | `id` | string | yes | 3--10 chars, `^[a-z0-9]+$`. Must NOT end with `sbx\|dev\|tst\|prd\|prod`. Must NOT start with `ent-`. **Immutable -- changing deletes and recreates GCP projects.** |
 | `displayName` | string | yes | Human-friendly name (short description of the application). |
-| `name` | string | yes | 3--30 chars, `^[a-z0-9-]+$`. Becomes K8s namespace. **Changing is disruptive** (namespace rename, pod restarts). |
+| `name` | string | yes | 3--30 chars, `^[a-z0-9-]+$`. Becomes K8s namespace. **Changing is disruptive** (the namespace is deleted and recreated under the new name, so all its resources are lost). |
 | `owner` | string | yes | Must start with `team-` and match an existing team in the GCP `teams/` folder structure. |
 | `trigger` | integer | no | Unix timestamp to force re-apply. |
 | `domain` | string | no | **Deprecated** -- avoid. |
