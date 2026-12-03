@@ -163,7 +163,7 @@ raise Exception("not found")
 
 ### Test Pyramid
 
-- **Unit tests**: test individual functions/methods in isolation. High coverage target (80%+).
+- **Unit tests**: verify observable behaviour. Coverage reports show untested code; coverage is not a target.
 - **Integration tests**: test interactions between components (database, external services). Use testcontainers or embedded services.
 - **Contract tests**: validate API contracts between services.
 - **End-to-end tests**: minimal set for critical user journeys only.
@@ -178,8 +178,7 @@ raise Exception("not found")
 ### Test Best Practices
 
 - Tests must be deterministic -- no flaky tests, no dependencies on external services in unit tests
-- Use test fixtures and factories instead of constructing test data inline
-- Use the **builder pattern** for test data construction (e.g., `VersionBuilder().withStatus(DRAFT).build()`)
+- Construct short test data inline. Add a shared fixture or builder (e.g., `VersionBuilder().withStatus(DRAFT).build()`) when several tests need the same data
 - Mock external dependencies at the boundary (HTTP clients, database connections)
 - Each test should test one behavior
 - Use Arrange-Act-Assert (AAA) pattern
@@ -309,10 +308,7 @@ What other options were considered and why were they rejected?
 
 ### When to Write an ADR
 
-- Choosing a framework, library, or tool over alternatives
-- Changing the architecture pattern (e.g., from ORM to SQL-DSL)
-- Adopting a new development workflow (e.g., contract-first API design)
-- Any decision that future developers would question or need context for
+- Write an ADR only for a lasting architecture, compatibility or trust decision, for example choosing a framework over alternatives, changing the architecture pattern (e.g., from ORM to SQL-DSL), or adopting a new development workflow (e.g., contract-first API design). Record routine implementation choices in the pull request.
 
 ## PR Templates
 
@@ -362,6 +358,11 @@ Fixes <JIRA ticket number>.
 - Go: `gofmt` (non-negotiable)
 - Python: `black` with default configuration
 
+### Lean Changes
+
+- Deliver the smallest change that solves the stated problem: no unrequested features, options, abstractions, files, dependencies or tests.
+- Before you hand over or approve a change, run the [deletion pass](guides/reference/code-review.md#deletion-pass). Go: [Lean Go](guides/reference/go.md#lean-go).
+
 ## Documentation
 
 ### Code Documentation
@@ -376,5 +377,6 @@ Fixes <JIRA ticket number>.
 - `README.md` at repository root: what the project does, how to run it locally, how to deploy
 - `AGENTS.md` at repository root: AI agent instructions (reference `entur/ai` plus project-specific overrides)
 - `CLAUDE.md` always a symlink to `AGENTS.md`
+- Keep `AGENTS.md` short: commands, binding rules and non-obvious constraints first, links for the rest. Codex loads at most 32 KiB of instructions by default, all files combined; aim for 200 lines per file. History belongs in git and ADRs, subsystem detail in linked docs. Add a line only for a mistake agents repeat
 - `docs/` directory: detailed documentation. Publishing workflow is not yet standardized -- see [gha-workflows.md](guides/platform/gha-workflows.md#documentation-publishing) before adding a publishing job
 - API documentation: OpenAPI/Swagger for REST APIs, protobuf definitions for gRPC
