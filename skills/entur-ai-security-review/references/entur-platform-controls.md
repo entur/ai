@@ -24,7 +24,8 @@ standard.
   capability and responsibility-set authorisation where applicable.
 - Project-level IAM roles granted from Terraform must come from
   `assignable_iam_roles` in `entur/tf-gcp-apps`; the application service
-  account's roles belong in the `.entur/` manifest. Compare actual bindings
+  account's project-level roles belong in the `.entur/` manifest. Flag a
+  project-wide grant where the service supports a grant on the resource. Compare actual bindings
   with documented runtime needs and flag both excessive grants and misleading
   allow-list documentation.
 - Pay special attention to `allUsers`, `allAuthenticatedUsers`, broad project
