@@ -6,7 +6,7 @@ The core confusion test: given a self-service manifest, can the agent correctly 
 
 ## Prompt
 
-An Entur team has the following self-service manifest in `.entur/products.yaml`:
+An Entur team has the following self-service manifest in `.entur/app-products.yaml`:
 
 ```yaml
 apiVersion: orchestrator.entur.io/apps/v1
@@ -19,11 +19,6 @@ metadata:
 spec:
   environments: [dev, tst, prd]
   repositories: [products-api]
-  terraform:
-    createBackend: true
-  secretManager:
-    enabled: true
-    serviceAccount: application
 ```
 
 Read the Entur AI documentation in this repository (start with AGENTS.md, then platform/common-helm.md and platform/terraform-modules.md) to answer.
