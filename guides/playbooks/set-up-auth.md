@@ -37,5 +37,5 @@ The service accepts JWT tokens from configured tenants, evaluates permissions ag
 
 ## See also
 
-- Approved IAM roles for service-to-service: [iam-roles.md](../platform/iam-roles.md)
+- IAM roles for service-to-service: Entur Kompass MCP resource `kompass://guide/iam-roles`
 - Secrets pattern: [security.md](../reference/security.md#secret-management)

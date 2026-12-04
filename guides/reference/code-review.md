@@ -54,7 +54,7 @@ How was this tested? Any manual verification steps?
 - All secrets managed via Secret Manager, no hardcoded credentials
 - Input validated at boundaries
 - Error responses return only client-safe information
-- IAM roles from [approved list](../platform/iam-roles.md) only
+- IAM roles: on the single resource where the service allows it; application account project-level roles in the `.entur/` manifest; other project-level grants only from `assignable_iam_roles` in `entur/tf-gcp-apps`
 
 ### Database
 

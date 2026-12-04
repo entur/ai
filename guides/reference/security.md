@@ -226,7 +226,7 @@ Kubernetes security:
 
 ## IAM and Permissions
 
-Only use roles from the [approved list](../platform/iam-roles.md). Request additions in `#talk-utviklerplattform`.
+Where the service allows it, grant on the single resource (a bucket, a secret) instead of the project. Grant the application service account's project-level roles in its `.entur/` manifest ([self-service.md](../platform/self-service.md)). Other project-level grants in Terraform may use only roles in `assignable_iam_roles` in `entur/tf-gcp-apps`. The Entur Kompass MCP resource `kompass://guide/iam-roles` explains both. Request additions in `#talk-utviklerplattform`.
 
 | Role | Use case |
 |------|----------|
@@ -264,7 +264,7 @@ Before submitting a PR:
 - [ ] Dockerfile runs as non-root
 - [ ] Base images pinned to specific versions
 - [ ] Dependencies scanned (CodeQL + Docker scan in CI)
-- [ ] IAM roles from approved list only
+- [ ] IAM roles: on the single resource where the service allows it; application account project-level roles in the `.entur/` manifest; other project-level grants only from `assignable_iam_roles`
 - [ ] Input validation at API boundaries
 - [ ] Error responses don't leak internals (stack traces, DB errors)
 - [ ] Auth and authorization properly configured

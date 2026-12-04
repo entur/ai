@@ -36,4 +36,4 @@ A managed PostgreSQL instance, accessed via Cloud SQL proxy sidecar, with creden
 
 - Secrets pattern: [security.md](../reference/security.md#secret-management)
 - Helm chart reference: [common-helm.md](../platform/common-helm.md)
-- Approved IAM roles: [iam-roles.md](../platform/iam-roles.md)
+- IAM roles: Entur Kompass MCP resource `kompass://guide/iam-roles`

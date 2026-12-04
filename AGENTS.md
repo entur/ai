@@ -102,7 +102,7 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | Composite GHA actions | [platform/gha-actions.md](guides/platform/gha-actions.md) |
 | Terraform modules (init, SQL, Redis, GCS) | [platform/terraform-modules.md](guides/platform/terraform-modules.md) |
 | Terraform state management | [platform/state-management.md](guides/platform/state-management.md) |
-| Allowed IAM roles | [platform/iam-roles.md](guides/platform/iam-roles.md) |
+| IAM roles: where to grant them, and the assignable list | Entur Kompass MCP resource `kompass://guide/iam-roles` (authenticated Entur users only) |
 | Permission Store + Permission Client | [platform/permission-store.md](guides/platform/permission-store.md) |
 | Entur Kafka Spring starter (Aiven) | [platform/entur-kafka-starter.md](guides/platform/entur-kafka-starter.md) |
 
@@ -132,7 +132,7 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 ## Critical Rules
 
 1. **ALWAYS use Google Secret Manager** + ExternalSecrets in Helm for all secrets. Never hardcode secrets.
-2. **ALWAYS use roles from the [allowed list](guides/platform/iam-roles.md).** Never grant IAM roles outside it. Request additions in `#talk-utviklerplattform`.
+2. **ALWAYS read the Entur Kompass MCP resource `kompass://guide/iam-roles` before granting an IAM role.** It says where to grant a role and which roles the platform allows.
 3. **ALWAYS use Entur Terraform modules** (`terraform-google-init`, `terraform-google-sql-db`, `terraform-google-memorystore`, `terraform-google-cloud-storage`).
 4. **ALWAYS use Entur reusable GitHub Actions workflows** for CI/CD orchestration. Inline steps are limited to the documented exceptions in [gha-actions.md](guides/platform/gha-actions.md#when-to-use-directly) and the canonical templates in the `setup-cicd-workflows` skill.
 5. **ALWAYS use the Entur `common` Helm chart** for K8s deployments.

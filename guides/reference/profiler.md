@@ -173,4 +173,4 @@ Cloud Logging and Cloud Trace both write Kubernetes signals under the cluster ho
 - [tracing.md](tracing.md) -- OpenTelemetry and Cloud Trace setup. Trace project routing for Kubernetes workloads is **not** the same as profiler's -- traces go to the shared host project (`ent-kub-<env>`), profiles go to the application project (`ent-<app>-<env>`).
 - [logging.md](logging.md) -- structured log fields.
 - [self-service.md](../platform/self-service.md) -- per-env project layout.
-- [iam-roles.md](../platform/iam-roles.md) -- the assignable-roles allowlist that `roles/cloudprofiler.agent` is part of.
+- Entur Kompass MCP resource `kompass://guide/iam-roles` -- where IAM roles such as `roles/cloudprofiler.agent` are granted, and the assignable list.

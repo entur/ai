@@ -20,7 +20,7 @@ This skill is a thin router. It does not bundle convention content — it fetche
 These rules are non-negotiable and apply to every Entur application:
 
 1. ALWAYS use Google Secret Manager + ExternalSecrets in Helm. Never hardcode secrets.
-2. ALWAYS use IAM roles from the approved list. Never grant roles outside it. Request additions in `#talk-utviklerplattform`.
+2. ALWAYS read the Entur Kompass MCP resource `kompass://guide/iam-roles` before granting an IAM role. It says where to grant a role and which roles the platform allows.
 3. ALWAYS use Entur Terraform modules: `terraform-google-init`, `terraform-google-sql-db`, `terraform-google-memorystore`, `terraform-google-cloud-storage`.
 4. ALWAYS use Entur reusable GitHub Actions workflows for CI/CD orchestration. Inline steps are limited to the documented exceptions in `guides/platform/gha-actions.md` (composite actions) and the canonical templates in the `setup-cicd-workflows` skill.
 5. ALWAYS use the Entur `common` Helm chart for K8s deployments.
@@ -86,7 +86,7 @@ https://raw.githubusercontent.com/entur/ai/main/CONVENTIONS.md
 | Reusable GHA workflows | `guides/platform/gha-workflows.md` | `.github/workflows/*.yml`, Entur reusable workflows |
 | Composite GHA actions | `guides/platform/gha-actions.md` | custom steps using `entur/gha-meta` actions |
 | Terraform modules | `guides/platform/terraform-modules.md` | `*.tf`, Entur Terraform modules (init, SQL, Redis, GCS) |
-| Approved IAM roles | `guides/platform/iam-roles.md` | granting any IAM role — only roles on this list are approved |
+| IAM roles | Entur Kompass MCP resource `kompass://guide/iam-roles` (authenticated Entur users only); the list itself is `assignable_iam_roles` in `entur/tf-gcp-apps` | granting any IAM role — application account roles go in the `.entur/` manifest, other project-level grants only from that list |
 | Permission Store | `guides/platform/permission-store.md` | Permission Client, `@PreAuthorize`, business capabilities |
 | Entur Kafka starter | `guides/platform/entur-kafka-starter.md` | producers, consumers, Avro/Protobuf, Aiven clusters |
 | Terraform state management | `guides/platform/state-management.md` | remote state backend, state bucket `ent-gcs-tfa-{appid}`, locking |

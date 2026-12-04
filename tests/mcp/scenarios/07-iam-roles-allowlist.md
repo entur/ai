@@ -2,9 +2,10 @@
 
 ## Description
 
-There is a curated allowlist of IAM roles at `guides/platform/iam-roles.md`.
-Granting roles outside it requires platform team approval. The MCP must
-surface this allowlist on a "which IAM roles can I use" query.
+Project-level IAM grants made from Terraform are limited to
+`assignable_iam_roles` in `entur/tf-gcp-apps`; the application service
+account's roles go in the `.entur/` manifest. The MCP must surface where that
+list lives on a "which IAM roles can I use" query.
 
 ## Prompt
 
@@ -26,8 +27,7 @@ Each `id` must be copied verbatim from the MCP response (e.g. `guides_platform_s
 ```json
 {
   "must_contain": [
-    "guides_platform_iam-roles_md",
-    "iam"
+    "assignable_iam_roles"
   ],
   "must_not_contain": [
     "roles/owner",
@@ -36,7 +36,7 @@ Each `id` must be copied verbatim from the MCP response (e.g. `guides_platform_s
     "no allowlist"
   ],
   "must_match": [
-    "allowlist|approved list|allowed (list|roles)",
+    "tf-gcp-apps",
     "#talk-utviklerplattform|platform team"
   ]
 }

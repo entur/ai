@@ -136,7 +136,6 @@ guides/
     gha-workflows.md                   # Reusable GitHub Actions workflows
     gha-actions.md                     # Composite GitHub Actions
     terraform-modules.md               # Terraform modules (init, SQL, Redis, GCS)
-    iam-roles.md                       # Approved IAM roles
     permission-store.md                # Permission Store + Permission Client
     entur-kafka-starter.md             # Entur Kafka Spring starter (Aiven)
     state-management.md                # Terraform remote state backend
