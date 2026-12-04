@@ -2,11 +2,9 @@
 
 ## [0.5.0](https://github.com/entur/ai/compare/v0.4.0...v0.5.0) (2026-12-04)
 
-
 ### Features
 
 * **marketplace:** update entur-linje to design-system cb6827e ([#108](https://github.com/entur/ai/issues/108)) ([8226385](https://github.com/entur/ai/commit/8226385b0608c450de2a816e6a30522c54c32b06))
-
 
 ### Documentation
 
