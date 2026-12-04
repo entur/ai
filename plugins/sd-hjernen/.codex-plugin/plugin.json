@@ -1,7 +1,7 @@
 {
   "name": "sd-hjernen",
-  "version": "0.1.0",
-  "description": "Ground research, meeting preparation, ideas, and tools in the Samferdselsdata team's knowledge base in Confluence, through Entur Kompass, with a link to each page used.",
+  "version": "0.2.0",
+  "description": "Ground research, meeting preparation, ideas, and tools in the Samferdselsdata team's knowledge base and the team's own documents in Confluence and SharePoint, through Entur Kompass, with a link to each page used.",
   "author": {
     "name": "Team Samferdselsdata",
     "email": "support@entur.org"
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "SD-hjernen",
-    "shortDescription": "Ground work in the Samferdselsdata knowledge base.",
-    "longDescription": "Searches and reads the Samferdselsdata team's knowledge base in Confluence through the Entur Kompass connector: the partners' mandates and priorities, the problems in the transport sector, the national guidelines, and the data the partners share. Answers link to each page used and keep the knowledge base apart from other sources. Requires the Entur Kompass connector.",
+    "shortDescription": "Ground work in the Samferdselsdata knowledge base and team documents.",
+    "longDescription": "Searches and reads the Samferdselsdata team's knowledge base in Confluence through the Entur Kompass connector: the partners' mandates and priorities, the problems in the transport sector, the national guidelines, and the data the partners share. Also searches the team's own documents, such as meeting notes and value cases, and weighs the two by what the request asks for. Answers link to each page used and keep the knowledge base, the team's documents, and other sources apart. Requires the Entur Kompass connector.",
     "developerName": "Team Samferdselsdata",
     "category": "Research",
     "capabilities": [

@@ -47,7 +47,8 @@ together with `Gjelder:`.
 
 ## Source summary
 
-One page per national guideline or strategy document, titled
+One page per source document, most often a national guideline or a
+strategy document, titled
 «Oppsummering: <document>». The one for Nasjonal transportplan is
 «Oppsummering: NTP» and covers the plan for 2025 to 2036. Documents
 written in the work on the next plan have their own summaries, for
@@ -61,6 +62,13 @@ arbeidet med ny NTP». Headings, in this order:
 | «Prioriteringer» | What it prioritises, with amounts where the document gives them |
 | «Relevant for data og digitalisering» | The parts about data, digitalisation, and AI |
 | «Kilder» | The source document |
+
+A summary can have a line that starts with «Kategori:», before the
+first heading. It names the kind of source: «Partnernes mandater»,
+«Nasjonale føringer», «OKR-er og strategi for teamet», or «Andre
+kilder». «Andre kilder» holds other documents that someone found
+useful, such as research papers and white papers. When you use a
+summary, say what kind of document it is from.
 
 ## Data page
 
@@ -77,6 +85,44 @@ order:
 | «Skrevet fra katalogen <date>» | When the page was last written |
 
 The owner of a dataset is the publisher the page is about.
+
+## Team documents
+
+The team documents are not part of the knowledge base. People in the
+team write them, in the team's Confluence space and on the team's
+SharePoint site. They have no fixed shape, and any kind of document
+can be among them. Meeting notes, notes from the dialogues with the
+partners, value cases, feedback from users, plans, and the team's
+goals are common, but these are examples only. Use every team
+document that bears on the request, whatever kind it is, and tell the
+user what kind of document it is.
+
+Some things to know when you read them:
+
+- A checklist item can show as a line with a number, a long id, and
+  `complete` or `incomplete`, and then the text of the item. Report
+  the item as done or not done. Never show the number or the id.
+- A status is true for its date only. State the date or the week
+  number that the page gives.
+- A follow-up point is something a person in a meeting took on. Do
+  not report it as done unless the page says so.
+- Report a team document under «Teamets dokumenter», never as the
+  knowledge base.
+
+## Source pages
+
+The bot reads its sources from the page «Kilder til
+samferdselsdata-hjernen» and from the pages below it: «Partnernes
+mandater», «OKR-er og strategi for teamet», «Nasjonale føringer», and
+«Andre kilder». These pages are in the team's Confluence space, so a
+search in the team documents can return them. They hold attached
+files, links, and instructions for the people who add sources. They
+are not team documents and not evidence from the knowledge base. Do
+not read or cite them. What the sources say is in the knowledge base:
+search for the partner page or the source summary there.
+
+If the user asks where the sources are, or how to add a source, give
+the link to the source page and say that the instructions are on it.
 
 ## Section pages
 

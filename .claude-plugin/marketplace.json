@@ -96,7 +96,7 @@
     {
       "name": "sd-hjernen",
       "source": "./plugins/sd-hjernen",
-      "description": "Ground research, meeting preparation, ideas, and tools in the Samferdselsdata team's knowledge base in Confluence, through Entur Kompass, with a link to each page used.",
+      "description": "Ground research, meeting preparation, ideas, and tools in the Samferdselsdata team's knowledge base and the team's own documents in Confluence and SharePoint, through Entur Kompass, with a link to each page used.",
       "category": "research",
       "keywords": ["entur", "samferdselsdata", "sd-hjernen", "kompass", "confluence", "knowledge-base", "research"],
       "author": {

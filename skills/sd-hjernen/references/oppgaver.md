@@ -25,6 +25,10 @@ Search and read:
    read the page.
 3. The data page, if the user asks about data: search `space KI1 Data
    fra <partner>`.
+4. The team's own notes about the partner: search `space TD
+   møtereferat <partner>` and `space TD partnerdialog <partner>`. Read
+   the newest notes, three at most. List older notes by title, link,
+   and date only.
 
 Answer under these headings, in this order. Link the partner page
 under every heading that draws on it, even when that is the same page
@@ -40,6 +44,9 @@ three times.
 - «Relevant for datadeling og Samferdselsdata»: the parts of the
   mandate and the priorities about data, from the partner page, and the
   data page if it was read.
+- «Teamets dokumenter»: what the team's own notes say about the
+  dialogue with the partner. For each note: the date, what the meeting
+  discussed, and the follow-up points that are still open.
 
 If the user asks for questions to bring to the meeting, add «Forslag
 til spørsmål» at the end and say that the questions are yours, built on
@@ -109,7 +116,9 @@ Search and read:
    <topic>`), the partners the text names or implies (`space KI1
    <partner> mandat prioriteringer`), and the national guidelines
    (`space KI1 Oppsummering: NTP <topic>`).
-3. Read the pages that bear on the text. Skip the rest.
+3. For each topic, search the team documents too: `space TD
+   <topic>` and `space TD verdicase <topic>`.
+4. Read the pages that bear on the text. Skip the rest.
 
 Answer under these headings, in this order:
 
@@ -120,6 +129,9 @@ Answer under these headings, in this order:
   point that you found no pages on. Say which is which.
 - «Problemstillinger som ideen adresserer»: the problem pages the text
   addresses, each with the partners it concerns.
+- «Teamets dokumenter»: the value cases, the needs, and the notes of
+  the team that touch the text, each with its date. Leave the heading
+  out if you found none.
 - «Forslag til forankring»: the changes that would tie the text more
   closely to the problems, the mandates, and the priorities. Mark these
   as yours.
