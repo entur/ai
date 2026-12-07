@@ -398,9 +398,13 @@ jobs:
         id: resolve-image
       # The action picks the newest tag for the PR branch. If the last commit of
       # the PR was never built, that can be an older image (commit A while the
-      # fix in commit B is missing). Only accept the image if its tag ends in the
-      # PR head commit's short SHA; otherwise output nothing, so every deploy
-      # job is skipped by its `image != ''` condition.
+      # fix in commit B is missing). The PR build runs on pull_request, so the
+      # image tag carries the short SHA of the synthetic merge commit
+      # (GITHUB_SHA), not of the PR head. The git tag points at that merge
+      # commit, whose second parent (^2) is the PR head that was built. Only
+      # accept the image if that parent equals the PR's current head commit;
+      # otherwise output nothing, so every deploy job is skipped by its
+      # `image != ''` condition.
       - name: Verify Image Matches PR Head Commit
         id: verify-image
         env:
@@ -413,17 +417,15 @@ jobs:
             exit 0
           fi
           HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
-          SHORT_SHA="${HEAD_SHA:0:7}"
-          case "$IMAGE" in
-            *"-SHA${SHORT_SHA}"*)
-              echo "Image ${IMAGE} matches PR #${PR_NUMBER} head ${SHORT_SHA}"
-              echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::warning::Resolved image ${IMAGE} was not built from PR #${PR_NUMBER} head commit ${HEAD_SHA}. Skipping deploy rather than deploying an older image."
-              echo "image=" >> "$GITHUB_OUTPUT"
-              ;;
-          esac
+          TAG="${IMAGE#*:}"
+          BUILT_HEAD=$(git rev-parse "${TAG}^2" 2>/dev/null || true)
+          if [ -n "$BUILT_HEAD" ] && [ "$BUILT_HEAD" = "$HEAD_SHA" ]; then
+            echo "Image ${IMAGE} was built from PR #${PR_NUMBER} head ${HEAD_SHA}"
+            echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Resolved image ${IMAGE} was not built from PR #${PR_NUMBER} head commit ${HEAD_SHA} (built head: ${BUILT_HEAD:-unknown}). Skipping deploy rather than deploying an older image."
+            echo "image=" >> "$GITHUB_OUTPUT"
+          fi
 
   # ============================================================================
   # DEPLOY
@@ -1077,7 +1079,7 @@ Rules:
 - **Use `secrets: inherit`** for security scanning and deploy workflows
 - **Image promotion model**: PRs build and push images; merges ALWAYS resolve the PR-built image via git tag
 - **ALWAYS resolve the image with `entur/gha-docker/.github/actions/resolve-image@v1`** -- NEVER write a `run:` script that looks up the merged PR (`gh pr list`), sanitises the branch name, or searches git tags (`git tag -l`). If an existing `cd.yml` has such a script, replace it with the action
-- **ALWAYS keep the `verify-image` step after `resolve-image`**: the image tag must end in `-SHA<short sha of the PR head commit>` (`gh pr view <pr_number> --json headRefOid`). If it does not, output an empty image so deploy is skipped -- never deploy an older image from the same branch
+- **ALWAYS keep the `verify-image` step after `resolve-image`**: the git tag of the image must point to a merge commit whose second parent (`<tag>^2`) equals the PR head commit (`gh pr view <pr_number> --json headRefOid`); the tag SHA itself is the PR merge commit, not the head. If it does not, output an empty image so deploy is skipped -- never deploy an older image from the same branch
 - **Terraform ALWAYS runs in a separate workflow** from `cd.yml`
 - **Deploy concurrency ALWAYS uses `cancel-in-progress: false`** to protect running deployments
 - **ALWAYS suggest Deployment protection rules** for each environment and ask before adding an `entur/<team-name>` team as required reviewers (see Step 13)
