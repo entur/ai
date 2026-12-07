@@ -178,10 +178,10 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
    Ingress and authorization are separate: `run.googleapis.com/ingress: all` (step 4) controls which *network paths* can reach the service, but every request is still authorized by IAM. For the LB's unauthenticated `curl`/browser traffic in **Verify** to succeed, the Cloud Run service itself needs `roles/run.invoker` granted to `allUsers`. This applies to a serverless NEG **without** IAP in front of it — if the service is gated by IAP, skip this binding and read step 9 first:
 
    ```hcl
-   resource "google_cloud_run_service_iam_member" "public_invoker" {
+   resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
      project  = "ent-${var.app_id}-${var.environment}"
      location = "europe-west1"
-     service  = "<repo-name>"
+     name     = "<repo-name>"
      role     = "roles/run.invoker"
      member   = "allUsers"
    }
@@ -282,7 +282,7 @@ A new `ent-<appid>-prd` project hosts a Cloud Run service deployed by GitHub Act
 With IAP (step 9), the `200` checks above become a `302` to the Google sign-in, and these apply as well:
 
 - An unauthenticated `curl https://<hostname>/` returns `302` to `accounts.google.com`, with `ssl_verify_result=0`.
-- A request straight to the `*.run.app` URL returns `404` even with a valid identity token, once ingress is locked. Ingress rejects before IAM is consulted, so a valid token does not help — that `404` is the proof the gate cannot be bypassed.
+- `gcloud run services describe <repo-name> --region europe-west1 --project ent-<appid>-prd --format='value(metadata.annotations."run.googleapis.com/ingress")'` returns `internal-and-cloud-load-balancing`. This setting is what stops requests to the `*.run.app` URL from bypassing IAP.
 - `gcloud run services get-iam-policy <repo-name>` lists the IAP service agent, and nothing else, under `roles/run.invoker`.
 - Signing in with an `@entur.org` account in a browser reaches the service. This is the only end-to-end check there is: the Google-managed OAuth client refuses programmatically minted ID tokens, so the last step cannot be scripted.
 
