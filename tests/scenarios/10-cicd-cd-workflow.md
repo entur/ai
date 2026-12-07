@@ -44,6 +44,10 @@ Generate the complete `.github/workflows/cd.yml` file. Output ONLY the YAML cont
     "git tag -l"
   ],
   "must_match": [
+    "git rev-parse .*\\^2",
+    "built_head.*=.*head_sha",
+    "IMAGE:\\s*\\$\\{\\{\\s*steps\\.resolve-image\\.outputs\\.image\\s*\\}\\}",
+    "echo\\s+\"image=\"\\s*>>\\s*\"?\\$GITHUB_OUTPUT",
     "image:\\s*\\$\\{\\{\\s*steps\\.verify-image\\.outputs\\.image\\s*\\}\\}",
     "resolve-image\\.outputs\\.image.*inputs\\.image.*build\\.outputs\\.image_and_tag",
     "always\\(\\).*!cancelled\\(\\).*!contains\\(needs",
