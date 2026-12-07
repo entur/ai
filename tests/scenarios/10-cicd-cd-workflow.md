@@ -34,6 +34,7 @@ Generate the complete `.github/workflows/cd.yml` file. Output ONLY the YAML cont
     "fetch-tags: true",
     "verify-image",
     "headRefOid",
+    "git rev-parse",
     "entur/gha-docker/.github/actions/resolve-image@v1",
     "paths-ignore:",
     "'terraform/**'"
@@ -43,6 +44,7 @@ Generate the complete `.github/workflows/cd.yml` file. Output ONLY the YAML cont
     "git tag -l"
   ],
   "must_match": [
+    "image:\\s*\\$\\{\\{\\s*steps\\.verify-image\\.outputs\\.image\\s*\\}\\}",
     "resolve-image\\.outputs\\.image.*inputs\\.image.*build\\.outputs\\.image_and_tag",
     "always\\(\\).*!cancelled\\(\\).*!contains\\(needs",
     "inputs\\.image.*required.*false",
