@@ -32,6 +32,8 @@ Generate the complete `.github/workflows/cd.yml` file. Output ONLY the YAML cont
     "entur/gha-helm/.github/workflows/deploy.yml@v1",
     "fetch-depth: 0",
     "fetch-tags: true",
+    "verify-image",
+    "headRefOid",
     "entur/gha-docker/.github/actions/resolve-image@v1",
     "paths-ignore:",
     "'terraform/**'"
