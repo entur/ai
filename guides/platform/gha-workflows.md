@@ -449,6 +449,8 @@ Uses image promotion: on merge to main, resolves the image built during the PR (
 
 ALWAYS resolve the image with the [`resolve-image`](gha-actions.md#resolve-image) action. NEVER hand-roll the PR lookup, branch sanitisation, or `git tag -l` search in a `run:` block -- replace any existing script with the action.
 
+The job's `image` output ALWAYS comes from the `verify-image` step, never directly from `resolve-image`, so an older image from the same branch is never deployed. See [Resolve Image](gha-actions.md#resolve-image) for how the check works.
+
 ```yaml
 name: Deploy
 on:
@@ -486,7 +488,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      image: ${{ steps.resolve-image.outputs.image }}
+      image: ${{ steps.verify-image.outputs.image }}
       pr_number: ${{ steps.resolve-image.outputs.pr_number }}
     steps:
       - name: Checkout Repository
@@ -497,6 +499,36 @@ jobs:
       - name: Resolve Docker Image
         uses: entur/gha-docker/.github/actions/resolve-image@v1
         id: resolve-image
+      # The action picks the newest tag for the PR branch. If the last commit of
+      # the PR was never built, that can be an older image (commit A while the
+      # fix in commit B is missing). The PR build runs on pull_request, so the
+      # image tag carries the short SHA of the synthetic merge commit
+      # (GITHUB_SHA), not of the PR head. The git tag points at that merge
+      # commit, whose second parent (^2) is the PR head that was built. Only
+      # accept the image if that parent equals the PR's current head commit;
+      # otherwise output nothing, so every deploy job is skipped by its
+      # `image != ''` condition.
+      - name: Verify Image Matches PR Head Commit
+        id: verify-image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.resolve-image.outputs.image }}
+          PR_NUMBER: ${{ steps.resolve-image.outputs.pr_number }}
+        run: |
+          if [ -z "$IMAGE" ] || [ -z "$PR_NUMBER" ]; then
+            echo "image=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
+          TAG="${IMAGE#*:}"
+          BUILT_HEAD=$(git rev-parse "${TAG}^2" 2>/dev/null || true)
+          if [ -n "$BUILT_HEAD" ] && [ "$BUILT_HEAD" = "$HEAD_SHA" ]; then
+            echo "Image ${IMAGE} was built from PR #${PR_NUMBER} head ${HEAD_SHA}"
+            echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Resolved image ${IMAGE} was not built from PR #${PR_NUMBER} head commit ${HEAD_SHA} (built head: ${BUILT_HEAD:-unknown}). Skipping deploy rather than deploying an older image."
+            echo "image=" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy-dev:
     needs: [build, resolve-image]

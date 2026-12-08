@@ -324,7 +324,8 @@ Continuous deployment using image promotion. On merge to main, resolves the imag
 #   entur/gha-docker resolve-image action, which looks up the merged PR's branch
 #   name, finds the most recent matching git tag, and outputs the image
 #   reference -- so all environments deploy the exact same image that was built
-#   during the PR.
+#   during the PR. A verify step then checks that the image was built from the
+#   PR's last commit; if not, deploy is skipped.
 
 name: Deploy
 
@@ -384,7 +385,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      image: ${{ steps.resolve-image.outputs.image }}
+      image: ${{ steps.verify-image.outputs.image }}
       pr_number: ${{ steps.resolve-image.outputs.pr_number }}
     steps:
       - name: Checkout Repository
@@ -395,6 +396,36 @@ jobs:
       - name: Resolve Docker Image
         uses: entur/gha-docker/.github/actions/resolve-image@v1
         id: resolve-image
+      # The action picks the newest tag for the PR branch. If the last commit of
+      # the PR was never built, that can be an older image (commit A while the
+      # fix in commit B is missing). The PR build runs on pull_request, so the
+      # image tag carries the short SHA of the synthetic merge commit
+      # (GITHUB_SHA), not of the PR head. The git tag points at that merge
+      # commit, whose second parent (^2) is the PR head that was built. Only
+      # accept the image if that parent equals the PR's current head commit;
+      # otherwise output nothing, so every deploy job is skipped by its
+      # `image != ''` condition.
+      - name: Verify Image Matches PR Head Commit
+        id: verify-image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.resolve-image.outputs.image }}
+          PR_NUMBER: ${{ steps.resolve-image.outputs.pr_number }}
+        run: |
+          if [ -z "$IMAGE" ] || [ -z "$PR_NUMBER" ]; then
+            echo "image=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')
+          TAG="${IMAGE#*:}"
+          BUILT_HEAD=$(git rev-parse "${TAG}^2" 2>/dev/null || true)
+          if [ -n "$BUILT_HEAD" ] && [ "$BUILT_HEAD" = "$HEAD_SHA" ]; then
+            echo "Image ${IMAGE} was built from PR #${PR_NUMBER} head ${HEAD_SHA}"
+            echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Resolved image ${IMAGE} was not built from PR #${PR_NUMBER} head commit ${HEAD_SHA} (built head: ${BUILT_HEAD:-unknown}). Skipping deploy rather than deploying an older image."
+            echo "image=" >> "$GITHUB_OUTPUT"
+          fi
 
   # ============================================================================
   # DEPLOY
@@ -1047,7 +1078,8 @@ Rules:
 - **Pin workflow versions** to major tags: `@v1`, `@v2`
 - **Use `secrets: inherit`** for security scanning and deploy workflows
 - **Image promotion model**: PRs build and push images; merges ALWAYS resolve the PR-built image via git tag
-- **ALWAYS resolve the image with `entur/gha-docker/.github/actions/resolve-image@v1`** -- NEVER write a `run:` script that looks up the merged PR (`gh pr list`/`gh pr view`), sanitises the branch name, or searches git tags (`git tag -l`). If an existing `cd.yml` has such a script, replace it with the action
+- **ALWAYS resolve the image with `entur/gha-docker/.github/actions/resolve-image@v1`** -- NEVER write a `run:` script that looks up the merged PR (`gh pr list`), sanitises the branch name, or searches git tags (`git tag -l`). If an existing `cd.yml` has such a script, replace it with the action
+- **ALWAYS keep the `verify-image` step after `resolve-image`**: the git tag of the image must point to a merge commit whose second parent (`<tag>^2`) equals the PR head commit (`gh pr view <pr_number> --json headRefOid`); the tag SHA itself is the PR merge commit, not the head. If it does not, output an empty image so deploy is skipped -- never deploy an older image from the same branch
 - **Terraform ALWAYS runs in a separate workflow** from `cd.yml`
 - **Deploy concurrency ALWAYS uses `cancel-in-progress: false`** to protect running deployments
 - **ALWAYS suggest Deployment protection rules** for each environment and ask before adding an `entur/<team-name>` team as required reviewers (see Step 13)
