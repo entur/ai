@@ -95,7 +95,7 @@ Helm linting runs inside `ci.yml` (not as a separate workflow) so charts are val
 ```yaml
   # Helm charts are linted per environment to catch env-specific value errors
   helm-lint:
-    uses: entur/gha-helm/.github/workflows/lint.yml@v1
+    uses: entur/gha-helm/.github/workflows/lint.yml@v2
     strategy:
       matrix:
         environment: [{environments}]       # e.g. [dev, tst, prd]
@@ -426,7 +426,7 @@ Generate one deploy job per environment selected in the self-service manifest (S
       && (github.event_name == 'push'
           || (github.event_name == 'workflow_dispatch' && (inputs.environment == '' || inputs.environment == 'dev')))
       && (needs.resolve-image.outputs.image != '' || inputs.image != '' || needs.build.outputs.image_and_tag != '')
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v2
     concurrency:
       group: cd-deploy-dev
       cancel-in-progress: false
@@ -442,7 +442,7 @@ Generate one deploy job per environment selected in the self-service manifest (S
       && (github.event_name == 'push'
           || (github.event_name == 'workflow_dispatch' && (inputs.environment == '' || inputs.environment == 'tst')))
       && (needs.resolve-image.outputs.image != '' || inputs.image != '' || needs.build.outputs.image_and_tag != '')
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v2
     concurrency:
       group: cd-deploy-tst
       cancel-in-progress: false
@@ -458,7 +458,7 @@ Generate one deploy job per environment selected in the self-service manifest (S
       && (github.event_name == 'push'
           || (github.event_name == 'workflow_dispatch' && (inputs.environment == '' || inputs.environment == 'prd')))
       && (needs.resolve-image.outputs.image != '' || inputs.image != '' || needs.build.outputs.image_and_tag != '')
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v2
     concurrency:
       group: cd-deploy-prd
       cancel-in-progress: false
@@ -496,7 +496,7 @@ Replace simple deploy jobs with matrix strategy:
             namespace: {namespace2}
             release_name: {release2}
             values: values-kub-ent-{env}-{variant}.yaml
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v2
     concurrency:
       group: cd-deploy-{env}
       cancel-in-progress: false
