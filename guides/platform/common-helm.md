@@ -478,5 +478,5 @@ Run in CI:
 ```yaml
 jobs:
   helm-unittest:
-    uses: entur/gha-helm/.github/workflows/unittest.yml@v1
+    uses: entur/gha-helm/.github/workflows/unittest.yml@v2
 ```

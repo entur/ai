@@ -32,7 +32,7 @@ Generate the complete `.github/workflows/ci.yml` file for this project. Output O
     "docker-push:",
     "docker-scan:",
     "entur/gha-docker/.github/workflows/lint.yml@v1",
-    "entur/gha-helm/.github/workflows/lint.yml@v1",
+    "entur/gha-helm/.github/workflows/lint.yml@v2",
     "entur/gha-docker/.github/workflows/build.yml@v1",
     "entur/gha-docker/.github/workflows/push.yml@v1",
     "entur/gha-security/.github/workflows/docker-scan.yml@v2",
