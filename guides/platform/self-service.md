@@ -13,7 +13,7 @@ When the PR modifies several manifests, wait until the plans for **all** modifie
 
 > **Agents:** ALWAYS create a new branch before you create or change any file in `.entur/`, and ALWAYS open a pull request for it -- commit, push, and run `gh pr create`. Never commit `.entur/` changes directly to `main`. Comment `entur apply` only when the user explicitly allows it for that PR: show the user the orchestrator's plan first, then run `gh pr comment <pr> --body "entur apply"`. Otherwise link the PR and tell the user to review the plan and comment `entur apply`. Never apply before the plans for all modified `.entur/` manifests have completed successfully.
 >
-> **New repository:** apply and merge the `.entur/` PR before you add `.github/` workflows. The workflows authenticate through the Workload Identity and GitHub environments these manifests provision, so they fail until the manifests are applied and merged.
+> **New repository:** the first PR contains only `.entur/`. Apply and merge it before you add anything else (`helm/`, `terraform/`, `Dockerfile`, `.github/` workflows), and add those in a separate PR. The workflows authenticate through the Workload Identity and GitHub environments these manifests provision, so they fail until the manifests are applied and merged.
 
 ### Aborting or Rolling Back
 

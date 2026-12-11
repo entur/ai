@@ -27,6 +27,8 @@ terraform/
     prd.tfvars         # Production environment values
 ```
 
+Commit the `env/*.tfvars` files and do not list `*.tfvars` in `.gitignore`: they hold no secrets, and CI passes them with `-var-file`. Secrets belong in Google Secret Manager.
+
 ## Init Module (Required)
 
 Data-only module that discovers GCP platform and application attributes. All other Entur modules depend on it.
