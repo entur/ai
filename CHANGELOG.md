@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0](https://github.com/entur/ai/compare/v0.4.0...v0.5.0) (2026-12-12)
+
+### Features
+
+* **bootstrap:** merge .entur/ first, ask interactively, keep tfvars committed ([#119](https://github.com/entur/ai/issues/119)) ([0985dac](https://github.com/entur/ai/commit/0985dacb77cf02346a97e52a8a545a9fb214770f))
+* **marketplace:** update entur-linje to design-system cb6827e ([#108](https://github.com/entur/ai/issues/108)) ([8226385](https://github.com/entur/ai/commit/8226385b0608c450de2a816e6a30522c54c32b06))
+* **marketplace:** update entur-linje to design-system cbdcd18 ([#118](https://github.com/entur/ai/issues/118)) ([5c9a93b](https://github.com/entur/ai/commit/5c9a93b8edca4d8bf191c6dbe9a817dd1abdedba))
+
+### Documentation
+
+* **go:** add Lean Go rules and a deletion pass for agent-written changes ([#115](https://github.com/entur/ai/issues/115)) ([16f9b0f](https://github.com/entur/ai/commit/16f9b0fea05328bf9780ed321e2a1fae772f6843))
+* **marketplace:** describe entur-uniformen as the shared header only ([#109](https://github.com/entur/ai/issues/109)) ([d4a8bf4](https://github.com/entur/ai/commit/d4a8bf4e7bcec4797b8fa511899e571a6df912db))
+* **platform:** update Cloud SQL guidance to terraform-google-sql-db v2 ([#110](https://github.com/entur/ai/issues/110)) ([a8b0fb6](https://github.com/entur/ai/commit/a8b0fb677897f4a605c30b1d9624321f467b65d0))
+* **playbooks:** add Verifone docs MCP server playbook ([#111](https://github.com/entur/ai/issues/111)) ([288ddae](https://github.com/entur/ai/commit/288ddae141c9b30334d0ac7863bafa6d120c56e2))
+* replace the IAM roles table with the Kompass iam-roles resource ([#116](https://github.com/entur/ai/issues/116)) ([82198c9](https://github.com/entur/ai/commit/82198c9fc7c2f631906a82026992fe230891d897))
+* **setup-agent-config:** recommend only MCP servers approved in KI-registeret ([#112](https://github.com/entur/ai/issues/112)) ([cd22730](https://github.com/entur/ai/commit/cd22730c1de006c440063678725b72e9f7c7ebc1))
+
 ## [0.4.0](https://github.com/entur/ai/compare/v0.3.2...v0.4.0) (2026-11-27)
 
 ### Features
