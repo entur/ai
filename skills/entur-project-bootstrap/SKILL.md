@@ -13,11 +13,20 @@ description: >
 
 Generate the complete infrastructure scaffolding for a new Entur application. This skill coordinates across self-service, Helm, Terraform, Docker, and CI/CD to ensure all identifiers are consistent.
 
+## Two PRs, in Order
+
+Bootstrapping a new application is always two separate pull requests:
+
+1. **PR 1 -- `.entur/` manifests only.** Created, applied (`entur apply`), and merged first. This is step 1 of the bootstrap.
+2. **PR 2 -- everything else** (Helm, Terraform, Dockerfile, CI/CD, supporting files), created only after PR 1 is merged and `.entur/` exists on `main`.
+
+NEVER put `.entur/` and any other file in the same PR, and NEVER generate PR 2 files before PR 1 is merged. See [Step 2](#step-2-print-the-identity-chain) and [Step 3](#step-3-generate-self-service-manifests).
+
 ## Asking Questions
 
 ALWAYS ask the user through your interactive question tool (for example `AskUserQuestion` in Claude Code) whenever the answer can be offered as options. Fall back to a plain-text question only when the tool is not available, or when the answer is free text with no sensible options.
 
-- **Choices and yes/no** -- language, environments, ingress, database, Redis, Kafka, Auth0 M2M, confirming the identity chain, permission to run `entur apply`, adding required reviewers. Put the default first and mark it "(Recommended)".
+- **Choices and yes/no** -- language, environments, ingress, database, Redis, Kafka, Auth0 M2M, confirming the identity chain, permission to run `entur apply`, whether the Phase 1 PR is merged, adding required reviewers. Put the default first and mark it "(Recommended)".
 - **Several inputs at once** -- batch related questions into one call (up to four), for example database, Redis, Kafka, and Auth0 M2M together.
 - **Multi-select** -- use it when the user may pick more than one option, such as environments.
 - **Free-text values** -- repository name, App ID, team, display name, and ingress hosts. When you can suggest a value (for example the current directory name, or a team found in existing manifests), offer it as an option; the user types a different value through the tool's free-text "Other" option. Never offer a guessed ingress host as an option -- show the pattern as a hint and let the user type the value.
@@ -32,7 +41,7 @@ Ask the user for the following, following [Asking Questions](#asking-questions).
 | **App ID** (`metadata.id`) | yes | 3-10 lowercase alphanumeric `^[a-z0-9]+$`, no `ent-` prefix, no env suffixes | -- |
 | **Team** | yes | must start with `team-` | -- |
 | **Language** | yes | `kotlin`, `java`, `go`, `python` | `kotlin` |
-| **Environments** | no | subset of `dev`, `tst`, `prd` | `[dev, tst, prd]` |
+| **Environments** | yes | subset of `dev`, `tst`, `prd` | -- ALWAYS ask, never assume |
 | **Needs ingress** | no | boolean | `true` |
 | **Ingress host per environment** | yes, unless ingress is disabled | under `entur.no`, `entur.io`, or `entur.org`, e.g. `myapp.dev.entur.io` | -- ALWAYS ask, never derive |
 | **Needs database** | no | boolean | `false` |
@@ -41,7 +50,7 @@ Ask the user for the following, following [Asking Questions](#asking-questions).
 | **Needs Auth0 M2M** | no | boolean | `false` |
 | **Display name** | no | human-readable name | derived from repo name |
 
-When you ask for **Environments**, ALWAYS ask a multi-select question with `dev`, `tst`, and `prd` as separate options, so the user can pick one, two, or all three. Do not offer fixed bundles such as "dev, tst, prd" or "dev only".
+ALWAYS ask the user which environments the application should be deployed to. NEVER assume the full set or skip the question, even when the user gave no hint. Ask a multi-select interactive question (see [Asking Questions](#asking-questions)) with `dev`, `tst`, and `prd` as separate options, so the user can pick one, two, or all three, and say what the answer drives: the GCP projects in the `.entur/` manifests, the Helm `env/values-kub-ent-{env}.yaml` files, the Terraform `env/{env}.tfvars` files, and the deploy and plan jobs in the workflows. Wait for the user's answer. Do not offer fixed bundles such as "dev, tst, prd" or "dev only".
 
 ### Validation Rules
 
@@ -52,7 +61,7 @@ Before proceeding, validate:
 - `metadata.id` ALWAYS uses base identifiers (the platform adds environment suffixes)
 - Repository name is valid kebab-case
 - Team starts with `team-`
-- At least one environment is selected
+- At least one environment is selected, and the user chose it explicitly
 - Unless ingress is disabled (`ingress.enabled: false`), an ingress host is given for every environment. ALWAYS ask the user for each `ingress.host` -- NEVER invent one or derive it from the repo name. You may show the pattern from `guides/playbooks/add-custom-domain.md` as a suggestion, but wait for the user to confirm the exact value. When ingress is disabled, do not ask for a host and do not write `ingress.host`
 
 ## Step 2: Print the Identity Chain
@@ -79,8 +88,8 @@ After the user confirms, ALWAYS create a new branch before writing any file -- t
 
 The skill runs in two phases, each on its own branch:
 
-1. **Phase 1 -- self-service manifests (Step 3).** Branch `feat/self-service-manifests` from `origin/main`. This branch contains **only** `.entur/` files.
-2. **Phase 2 -- everything else (Steps 4--8).** Starts only after the Phase 1 PR is applied and merged, and `.entur/` exists on `main`. Branch `feat/bootstrap-{repoName}` from the updated `origin/main`.
+1. **Phase 1 -- self-service manifests (Step 3).** Branch `feat/self-service-manifests` from `origin/main`. This branch contains **only** `.entur/` files. Do not write any Helm, Terraform, Dockerfile, or `.github/` file in this phase.
+2. **Phase 2 -- everything else (Steps 4--8).** Starts only after the Phase 1 PR is applied and merged, and `.entur/` exists on `main`. It is a separate PR. Branch `feat/bootstrap-{repoName}` from the updated `origin/main`.
 
 Create each branch with `git fetch origin && git switch -c <branch> origin/main`.
 
@@ -141,7 +150,7 @@ If `auth0 M2M` is needed, add under `spec`:
 
 ### Wait for the manifests to reach `main`
 
-When `.entur/` does not exist on `main` (a new repository), STOP after opening the Phase 1 PR. Do not create `.github/` -- or any Phase 2 file -- until the PR is applied and merged. Tell the user to come back once it is merged, then confirm that `git fetch origin && git ls-tree -d --name-only origin/main .entur` prints `.entur` before starting Phase 2.
+When `.entur/` does not exist on `main` (a new repository), STOP after opening the Phase 1 PR. Do not create `helm/`, `terraform/`, `.github/`, or any other Phase 2 file until the PR is applied and merged. Then ask the user with an interactive question (see [Asking Questions](#asking-questions)) whether the PR is applied and merged, with the options "Yes, it is merged -- continue with Phase 2" and "Not yet -- wait". When they answer yes, still confirm that `git fetch origin && git ls-tree -d --name-only origin/main .entur` prints `.entur` before starting Phase 2. When they answer "Not yet", stop and do not create any Phase 2 file; the user can start the skill again later.
 
 ## Step 4: Generate Helm Chart
 
@@ -312,6 +321,8 @@ app_id      = "{appId}"
 environment = "{env}"
 ```
 
+These files hold no secrets and CI reads them (`-var-file=env/{env}.tfvars`), so they ARE committed. NEVER add `*.tfvars` (or `terraform/env/`) to `.gitignore`, and do not copy a generic Terraform `.gitignore` template that ignores them. If the generated `.gitignore` already contains a `*.tfvars` entry, remove it.
+
 ## Step 6: Generate Dockerfile
 
 Read `guides/reference/docker.md` in the entur/ai repository for the full Docker reference.
@@ -392,7 +403,7 @@ After generating all files, print:
 4. Next steps:
    - Run `helm dependency update helm/{repoName}/`
    - After Phase 1: link the pull request opened for the `.entur/` manifests. The user reviews the plan and comments `entur apply` (or allows you to comment it), then merges. Phase 2 starts only after the merge
-   - After GCP projects are created: set up Terraform workspaces and apply
+   - After PR 2 is merged and GCP projects exist: set up Terraform workspaces and apply
    - Configure Helm deploy via CI/CD
    - Turn on **Deployment protection rules** for each GitHub environment. Ask whether to add a team (`entur/<team-name>`, e.g. `entur/team-plattform`) as required reviewers, following Step 13 of the setup-cicd-workflows skill
 
@@ -402,6 +413,7 @@ After generating all files, print:
 - **Always** use Entur Terraform modules, not raw `google_*` resources
 - **Always** use the Entur `common` Helm chart
 - **Always** use Entur reusable GitHub Actions workflows
+- **Never ignore `*.tfvars`** -- `terraform/env/{env}.tfvars` are committed
 - **Pin all dependencies** -- Terraform `?ref=TAG`, Actions `@vN`, Docker image tags
 - **metadata.id is immutable** -- changing it deletes and recreates GCP projects
 - **Always open a pull request** for changes in `.entur/` -- never commit them directly to `main`

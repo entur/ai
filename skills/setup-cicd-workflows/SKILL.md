@@ -32,13 +32,24 @@ Generate the complete set of GitHub Actions workflows for an Entur project using
   dependabot.yml                 ← Dependabot dependency update config
 ```
 
-Before anything else, check that the self-service manifests are on `main`: `git fetch origin && git ls-tree -d --name-only origin/main .entur` prints `.entur`. If it does not, STOP -- do not create `.github/`. The workflows authenticate through the Workload Identity and GitHub environments that `.entur/` provisions, so they fail until the manifests are applied and merged. Create the manifests first (the **entur-project-bootstrap** skill, Phase 1), open a PR, apply, merge, and then run this skill.
+Before anything else, check that the self-service manifests are on `main`: `git fetch origin && git ls-tree -d --name-only origin/main .entur` prints `.entur`. If it does not, STOP -- do not create `.github/` (or `helm/`, `terraform/`, or any other file outside `.entur/`); those are Phase 2 of the bootstrap and go in a separate PR after the `.entur/` PR is applied and merged. The workflows authenticate through the Workload Identity and GitHub environments that `.entur/` provisions, so they fail until the manifests are applied and merged. Create the manifests first (the **entur-project-bootstrap** skill, Phase 1), open a PR, apply, merge, and then run this skill.
 
 Before writing any file, ALWAYS create a new branch from the latest default branch: `git fetch origin && git switch -c <type>/<short-description> origin/main` (for example `ci/setup-workflows`). This skill writes to `.github/` -- never generate these files on `main`.
 
+## Asking Questions
+
+ALWAYS ask the user through your interactive question tool (for example `AskUserQuestion` in Claude Code) whenever the answer can be offered as options. Fall back to a plain-text question only when the tool is not available, or when the answer is free text with no sensible options.
+
+- **Choices and yes/no** -- language, environments, required reviewers, which environments to protect. Put the default first and mark it "(Recommended)".
+- **Several inputs at once** -- batch related questions into one call (up to four).
+- **Multi-select** -- use it when the user may pick more than one option, such as environments.
+- **Free-text values** -- Slack channel ID, team slug. When you can suggest a value (for example `entur/<metadata.owner>`), offer it as an option; the user types a different value through the tool's free-text "Other" option.
+
+Do not ask for anything you can detect from the project files. The one exception is environments: when the manifest does not make them clear, ask a multi-select question for which environments the application should be deployed to.
+
 ## Step 1: Detect Project Configuration
 
-Determine from the project files or ask the user:
+Determine from the project files, and ask the user (following [Asking Questions](#asking-questions)) for what cannot be detected:
 
 | Input | How to detect | Default |
 |-------|--------------|---------|
@@ -48,7 +59,7 @@ Determine from the project files or ask the user:
 | **Has OpenAPI specs** | `specs/` directory exists | no |
 | **Has Artifactory deps** | `build.gradle.kts` references `entur2.jfrog.io` | no |
 | **Multi-namespace deploy** | Multiple `values-kub-ent-*.yaml` files in helm env | no |
-| **Environments** | from self-service manifest or ask | `[dev, tst, prd]` |
+| **Environments** | from the `spec.environments` of the `GitHubActions` manifest in `.entur/`; when it is not set or you cannot tell which environments the app deploys to, ALWAYS ask | -- never assume `[dev, tst, prd]` |
 | **Repo name** | from git remote or directory name | ask |
 | **Slack channel ID** | ask user (optional) | omit |
 
@@ -1012,9 +1023,9 @@ Generated CI/CD workflows:
 
 After the summary, ALWAYS suggest that the user turns on **Deployment protection rules** (required reviewers) for each GitHub environment the pipeline deploys to (`dev`, `tst`, `prd` -- the environments in the `GitHubActions` manifest). Then ask whether the skill should add a whole team as required reviewers.
 
-1. Ask which team to add, in the format `entur/<team-name>` (for example `entur/team-plattform`). Suggest `entur/<metadata.owner>` from the application manifest, but wait for the user to confirm.
-2. Ask which environments to protect. Suggest all of them.
-3. Only when the user says yes, apply the rule with `gh`. Show the commands before running them -- this changes live repository settings.
+1. Ask which team to add, in the format `entur/<team-name>` (for example `entur/team-plattform`), with an interactive question. Offer `entur/<metadata.owner>` from the application manifest as the first option, and let the user type another team through "Other".
+2. Ask which environments to protect with a multi-select interactive question. Put all of them first as the recommended choice.
+3. Ask for confirmation with an interactive question (apply / skip) after showing the commands. Only when the user says yes, apply the rule with `gh`. Show the commands before running them -- this changes live repository settings.
 
 ```bash
 # Team slug is the part after "entur/", e.g. entur/team-plattform -> team-plattform

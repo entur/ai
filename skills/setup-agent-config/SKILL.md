@@ -18,6 +18,17 @@ Configure an existing Entur repository so AI agents work with it safely and foll
 
 **Scope by agent**: `AGENTS.md` (Steps 1-2) is shared -- Claude Code, Codex, and other AGENTS.md-reading agents all use it. Tool permissions and the formatting hook (Steps 3-4) are **Claude Code-specific**, written to `.claude/settings.json`. Codex has no equivalent repository-committed permissions file -- its sandbox mode and approval policy are configured per-user in `~/.codex/config.toml` or via CLI flags (`--sandbox`, `--ask-for-approval`), outside this repository and outside what this skill can generate. When a user asks this skill to "set up Codex safely," generate `AGENTS.md` and tell them explicitly that Codex's own sandbox/approval settings are a separate, per-user configuration step this skill does not perform -- do not report Claude-only settings as having configured Codex.
 
+## Asking Questions
+
+ALWAYS ask the user through your interactive question tool (for example `AskUserQuestion` in Claude Code) whenever the answer can be offered as options. Fall back to a plain-text question only when the tool is not available, or when the answer is free text with no sensible options.
+
+- **Choices and yes/no** -- replacing an existing `CLAUDE.md` with a symlink, adding the formatting hook, which agents the team uses (Claude Code, Codex), which recommended skills or MCP servers to set up. Put the default first and mark it "(Recommended)".
+- **Several inputs at once** -- batch related questions into one call (up to four).
+- **Multi-select** -- use it when the user may pick more than one option, such as skills or MCP servers.
+- **Free-text values** -- a short project description for `AGENTS.md`. When you can suggest a value from the README, offer it as an option; the user types a different value through the tool's free-text "Other" option.
+
+Never ask for anything you can read from the repository.
+
 ## Step 1: Analyze the Repository
 
 Detect the following from files. Do not ask the user for information you can read from the repository.
@@ -83,7 +94,7 @@ For TypeScript/Node, use only the scripts that exist in the `scripts` block of `
 
 Add a `## Gotchas` section only when the analysis found non-obvious constraints (for example a required local emulator or a generated-code step). Do not pad it.
 
-When tooling in the team only reads `CLAUDE.md`, create it as a symlink to `AGENTS.md` (`ln -s AGENTS.md CLAUDE.md`). Never create `CLAUDE.md` as a separate file with duplicated content. When a `CLAUDE.md` with its own content already exists, merge that content into `AGENTS.md` first and ask the user before replacing the file with a symlink.
+When tooling in the team only reads `CLAUDE.md`, create it as a symlink to `AGENTS.md` (`ln -s AGENTS.md CLAUDE.md`). Never create `CLAUDE.md` as a separate file with duplicated content. When a `CLAUDE.md` with its own content already exists, merge that content into `AGENTS.md` first and ask the user with an interactive question (replace with a symlink / keep both) before replacing the file with a symlink.
 
 ## Step 3: Configure Claude Code Permissions
 
@@ -119,7 +130,7 @@ Use the Gradle entries unchanged for Kotlin, Java, or Scala Gradle repositories.
 
 ## Step 4: Add a Claude Code Formatting Hook (Conditional)
 
-Add a `PostToolUse` hook only when Step 1 detected a formatter. Skip this step otherwise -- a hook that calls a missing tool fails on every edit.
+Add a `PostToolUse` hook only when Step 1 detected a formatter. Skip this step otherwise -- a hook that calls a missing tool fails on every edit. When a formatter was detected, ask the user with an interactive question whether to add the hook ("Yes, add it" first, marked recommended) before writing it.
 
 Example for a Go repository, merged into `.claude/settings.json`:
 
@@ -147,7 +158,7 @@ Keep hooks non-blocking (`|| true`): a formatting failure must not abort the age
 
 ## Step 5: Recommend Entur Skills
 
-Tell the user to install the Entur plugin marketplace instead of generating custom commit, review, or test skills -- agents ship with those capabilities, and Entur conventions come from the shared skills.
+Offer the user the Entur plugins that fit the repository as a multi-select interactive question (see the table below), then tell them how to install the chosen ones from the Entur plugin marketplace instead of generating custom commit, review, or test skills -- agents ship with those capabilities, and Entur conventions come from the shared skills.
 
 Do **not** generate `.claude/agents/` files (for example a security-reviewer or refactor-helper agent) -- built-in review and security-review commands and the entur/ai skills cover those, and generated agent files restate Entur standards that live in one place. Hand-author a custom subagent only when a task needs a restricted toolset or a separate context window.
 
