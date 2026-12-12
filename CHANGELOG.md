@@ -2,13 +2,11 @@
 
 ## [0.5.0](https://github.com/entur/ai/compare/v0.4.0...v0.5.0) (2026-12-12)
 
-
 ### Features
 
 * **bootstrap:** merge .entur/ first, ask interactively, keep tfvars committed ([#119](https://github.com/entur/ai/issues/119)) ([0985dac](https://github.com/entur/ai/commit/0985dacb77cf02346a97e52a8a545a9fb214770f))
 * **marketplace:** update entur-linje to design-system cb6827e ([#108](https://github.com/entur/ai/issues/108)) ([8226385](https://github.com/entur/ai/commit/8226385b0608c450de2a816e6a30522c54c32b06))
 * **marketplace:** update entur-linje to design-system cbdcd18 ([#118](https://github.com/entur/ai/issues/118)) ([5c9a93b](https://github.com/entur/ai/commit/5c9a93b8edca4d8bf191c6dbe9a817dd1abdedba))
-
 
 ### Documentation
 
