@@ -124,7 +124,6 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | Alerting (Grafana, PromQL, PagerDuty) | [reference/alerting.md](guides/reference/alerting.md) |
 | Security | [reference/security.md](guides/reference/security.md) |
 | Privacy: legitimate interests assessment (GDPR art. 6 (1) f) | [reference/legitimate-interests.md](guides/reference/legitimate-interests.md) |
-| Code review | [reference/code-review.md](guides/reference/code-review.md) |
 | Markdown format | [reference/markdown.md](guides/reference/markdown.md) |
 | Writing documentation | [reference/documentation.md](guides/reference/documentation.md) |
 | UI / Design system / Branding | Use the `entur-linje` skill if the `entur-linje` plugin is installed. Otherwise load `https://raw.githubusercontent.com/entur/design-system/main/skills/entur-linje/SKILL.md` |

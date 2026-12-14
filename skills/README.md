@@ -96,6 +96,7 @@ Until a maintainer is confirmed, prefer Option 1, Option 2, or Option 4.
 |-------|---------|
 | [entur-project-bootstrap](entur-project-bootstrap/) | Bootstrap a new Entur app: self-service manifests, Helm, Terraform, Docker, CI/CD |
 | [entur-ai-security-review](entur-ai-security-review/) | Evidence-backed application, platform, OAuth, MCP/LLM, and ingestion security triage, with scoped STRIDE/LINDDUN output, DFDs, and privacy-control checks |
+| [entur-pr-review](entur-pr-review/) | Read-only review of a pull request or branch against the project's AGENTS.md rules and Entur standards, with verified findings by severity in one fixed format (installed via the `pr-review` plugin) |
 | [setup-agent-config](setup-agent-config/) | Set up AI agent config for an existing repo: AGENTS.md, permissions, hooks, skill recommendations |
 | [setup-cicd-workflows](setup-cicd-workflows/) | Generate CI/CD GitHub Actions workflows using Entur reusable workflows |
 | [entur-conventions](entur-conventions/) | Thin router that fetches the matching Entur platform guide on demand (installed via the `guides` plugin) |

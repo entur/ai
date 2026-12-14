@@ -1,0 +1,19 @@
+{
+  "name": "pr-review",
+  "version": "0.1.0",
+  "description": "Review the changes in a pull request or branch before merge for correctness, security, data, testing, design and observability risks, against the project's AGENTS.md rules and Entur standards.",
+  "author": {
+    "name": "Team Plattform",
+    "email": "support@entur.org"
+  },
+  "homepage": "https://github.com/entur/ai",
+  "repository": "https://github.com/entur/ai",
+  "license": "EUPL-1.2",
+  "keywords": [
+    "entur",
+    "code-review",
+    "pr-review",
+    "pull-request",
+    "review"
+  ]
+}

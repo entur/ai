@@ -103,7 +103,7 @@ Use environment variables for all configuration. Use `caarlos0/env` struct tags 
 
 ## Lean Go
 
-Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [code-review.md](code-review.md#deletion-pass).
+Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [the entur-pr-review checklist](../../skills/entur-pr-review/references/checklist.md#deletion-pass); measure a Go change with the [size line](#measure-the-size-of-a-change).
 
 ### Implementation
 
@@ -168,6 +168,17 @@ func TestParseInterval(t *testing.T) {
 require.Equal(t, want, got)
 doc, _ := os.ReadFile("../../docs/tools.md")
 require.Contains(t, string(doc), "## read_logs")
+```
+
+### Measure the Size of a Change
+
+Run the size line before you hand over a Go change, and compare it with the size signals in the [deletion pass](../../skills/entur-pr-review/references/checklist.md#deletion-pass). `SUPPORT` matches test-support packages, which by Go convention end in `test` (`httptest`, `mcpkittest`); adjust it to the repository:
+
+```bash
+SUPPORT='(^|/)[a-z0-9]+test/'
+git diff --numstat origin/main...HEAD -- . ':!**/testdata/**' ':!go.sum' | awk -v s="$SUPPORT" '
+  $3~/_test\.go$/{t+=$1;next} $3~/\.go$/&&$3~s{u+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
+  END{printf "prod +%d tests +%d support +%d docs +%d (tests+support):prod %.1f\n",p,t,u,d,(p?(t+u)/p:0)}'
 ```
 
 ## Postgres (Cloud SQL)

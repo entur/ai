@@ -167,7 +167,6 @@ guides/
     security.md                        # Secrets, scanning, IAM
     legitimate-interests.md            # GDPR art. 6 (1) f assessment + template
     sql.md                             # SQL / Postgres schema conventions
-    code-review.md                     # Review checklist
     markdown.md                        # Markdown standards and linting
     documentation.md                   # Writing user-facing docs
 skills/

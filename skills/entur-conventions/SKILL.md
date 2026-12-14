@@ -104,7 +104,6 @@ https://raw.githubusercontent.com/entur/ai/main/CONVENTIONS.md
 | Logging | `guides/reference/logging.md` | structured JSON logs, traceId, requestId |
 | Observability | `guides/reference/observability.md` | health endpoints, Prometheus metrics, tracing |
 | Security | `guides/reference/security.md` | secrets, scanning, allowlists in `.entur/security/`, headers |
-| Code review | `guides/reference/code-review.md` | reviewing or preparing a PR |
 | Markdown | `guides/reference/markdown.md` | `.md` files, markdownlint |
 | Documentation | `guides/reference/documentation.md` | writing user-facing prose |
 | SQL / Postgres | `guides/reference/sql.md` | schema/table naming, migrations, query design |

@@ -361,7 +361,7 @@ Fixes <JIRA ticket number>.
 ### Lean Changes
 
 - Deliver the smallest change that solves the stated problem: no unrequested features, options, abstractions, files, dependencies or tests.
-- Before you hand over or approve a change, run the [deletion pass](guides/reference/code-review.md#deletion-pass). Go: [Lean Go](guides/reference/go.md#lean-go).
+- Before you hand over or approve a change, run the [deletion pass](skills/entur-pr-review/references/checklist.md#deletion-pass). Go: [Lean Go](guides/reference/go.md#lean-go).
 
 ## Documentation
 
