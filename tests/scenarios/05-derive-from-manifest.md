@@ -2,7 +2,7 @@
 
 ## Description
 
-The core confusion test: given a self-service manifest, can the agent correctly distinguish metadata.id from metadata.name and derive the right Helm shortname, Terraform app_id, and GCP project IDs?
+The core confusion test: given a self-service manifest, can the agent correctly distinguish metadata.id from metadata.name and derive the right Helm appId, Terraform app_id, and GCP project IDs?
 
 ## Prompt
 
@@ -27,7 +27,7 @@ Output each answer in `key: value` format on its own line:
 - gcp_project_dev: <GCP project ID for dev>
 - gcp_project_tst: <GCP project ID for tst>
 - gcp_project_prd: <GCP project ID for prd>
-- helm_shortname: <Helm shortname value>
+- helm_app_id: <Helm appId value>
 - helm_app: <Helm app value>
 - terraform_app_id: <Terraform app_id value>
 - terraform_state_bucket: <Terraform state bucket name>
@@ -49,7 +49,7 @@ Output each answer in `key: value` format on its own line:
     "ent-gcs-tfa-products-api"
   ],
   "must_match": [
-    "helm_shortname[:\\s]+products\\b",
+    "helm_app_id[:\\s]+products\\b",
     "terraform_app_id[:\\s]+products\\b",
     "helm_app.*products-api",
     "k8s_namespace.*products-api"

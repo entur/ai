@@ -62,7 +62,7 @@ Data projects use a different prefix (`ent-data-`) and include an `int`/`ext` su
 
 - **Terraform** `app_id` variable → `module.init.app.project_id` resolves to `ent-{metadata.id}-{env}`
 - **Terraform state bucket**: `ent-gcs-tfa-{metadata.id}`
-- **Helm** `shortname` should match `metadata.id`
+- **Helm** `appId` should match `metadata.id`
 - **Secret Manager**: secrets are stored in the application's GCP project (`ent-{metadata.id}-{env}`)
 
 **Constraints on `metadata.id`:**
@@ -79,7 +79,7 @@ Data projects use a different prefix (`ent-data-`) and include an `int`/`ext` su
 # Application (GoogleCloudApplication)
 metadata.id: products        → GCP projects: ent-products-dev, ent-products-tst, ent-products-prd
 metadata.name: products-api  → K8s namespace: products-api
-                             → Helm shortname: products
+                             → Helm appId: products
                              → Terraform app_id: products
                              → Terraform state: ent-gcs-tfa-products
 

@@ -166,7 +166,7 @@ The tests cover:
 
 | Scenario | What it verifies |
 |----------|-----------------|
-| 01-kotlin-api | Identity chain: metadata.id → GCP projects, Helm shortname, Terraform app_id |
+| 01-kotlin-api | Identity chain: metadata.id → GCP projects, Helm appId, Terraform app_id |
 | 02-go-service | Go-specific: health paths, distroless image, metrics path |
 | 03-data-project | Data project naming: `ent-data-{id}-{int\|ext}-{env}` |
 | 04-firebase-app | Firebase uses standard `ent-{id}-{env}`, not a special prefix |

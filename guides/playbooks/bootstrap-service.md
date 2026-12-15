@@ -23,7 +23,7 @@ Get a minimal "hello world" service running in `dev` with the standard golden-pa
 
 3. **Add a Dockerfile.** Multi-stage build, non-root user, pinned base image, port 8080, `/actuator/health/liveness` and `/actuator/health/readiness` (or equivalent) endpoints. See [docker.md](../reference/docker.md) for examples per language and [java.md](../reference/java.md) / [kotlin.md](../reference/kotlin.md) / [go.md](../reference/go.md) for language specifics.
 
-4. **Add the Helm chart.** `helm/<repo-name>/` with `Chart.yaml` depending on the Entur `common` chart, `values.yaml`, and `env/values-kub-ent-{dev,tst,prd}.yaml`. Set `common.shortname` to your **App ID** (must match `metadata.id` from step 1). See [common-helm.md](../platform/common-helm.md) for required values.
+4. **Add the Helm chart.** `helm/<repo-name>/` with `Chart.yaml` depending on the Entur `common` chart, `values.yaml`, and `env/values-kub-ent-{dev,tst,prd}.yaml`. Set `common.appId` to your **App ID** (must match `metadata.id` from step 1). See [common-helm.md](../platform/common-helm.md) for required values.
 
 5. **Add Terraform scaffolding.** `terraform/` with `main.tf`, `variables.tf`, `providers.tf`, and `env/{env}.tfvars`, using the Entur modules. The state bucket `ent-gcs-tfa-<appid>` is created by step 1. See [terraform-modules.md](../platform/terraform-modules.md).
 

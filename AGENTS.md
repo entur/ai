@@ -30,7 +30,7 @@ Entur is a Norwegian public transportation company. All code targets Google Clou
 
 | Concept | Source | Use |
 |---------|--------|-----|
-| **App ID** | `metadata.id` in the self-service manifest. 3--10 char alphanumeric identifier, unique across Entur. | Use for GCP project suffixes (`ent-{appid}-{env}`), Helm `shortname`, Terraform `app_id`, and Terraform state bucket `ent-gcs-tfa-{appid}`. Data projects use `ent-data-{appid}-{int\|ext}-{env}`. Do not use App Name for these values. See [self-service.md](guides/platform/self-service.md#gcp-project-naming). |
+| **App ID** | `metadata.id` in the self-service manifest. 3--10 char alphanumeric identifier, unique across Entur. | Use for GCP project suffixes (`ent-{appid}-{env}`), Helm `appId`, Terraform `app_id`, and Terraform state bucket `ent-gcs-tfa-{appid}`. Data projects use `ent-data-{appid}-{int\|ext}-{env}`. Do not use App Name for these values. See [self-service.md](guides/platform/self-service.md#gcp-project-naming). |
 | **App Name** | `metadata.name` in the self-service manifest. Typically matches the repository name. | Use for the Kubernetes namespace. Do not use App ID as the Kubernetes namespace unless `metadata.id` and `metadata.name` are intentionally identical. |
 | **Environments** | `dev`, `tst`, `prd` | Standard environments. Each environment gets its own GCP project, for example `ent-{appid}-dev`, `ent-{appid}-tst`, and `ent-{appid}-prd`. |
 

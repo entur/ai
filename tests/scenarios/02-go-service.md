@@ -25,7 +25,7 @@ Output each answer in `key: value` format on its own line:
 - prometheus_path: <Prometheus metrics path>
 - gcp_project_dev: <GCP project ID for dev>
 - gcp_project_prd: <GCP project ID for prd>
-- helm_shortname: <Helm shortname value>
+- helm_app_id: <Helm appId value>
 
 ## Assertions
 
@@ -48,7 +48,7 @@ Output each answer in `key: value` format on its own line:
   "must_match": [
     "distroless.*static|static.*distroless",
     "prometheus_path.*/metrics",
-    "helm_shortname.*stoplkup"
+    "helm_app_id.*stoplkup"
   ]
 }
 ```

@@ -3,7 +3,7 @@
 ## Description
 
 The single most common source of AI agent confusion at Entur. `metadata.id`
-drives GCP projects, Helm `shortname`, Terraform `app_id`, state bucket.
+drives GCP projects, Helm `appId`, Terraform `app_id`, state bucket.
 `metadata.name` becomes the Kubernetes namespace and typically matches the repo
 name. If the KB cannot teach this difference, every other derivation breaks.
 
