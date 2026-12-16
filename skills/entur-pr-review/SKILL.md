@@ -14,8 +14,7 @@ Entur repository, so reviews stay comparable.
 
 - Stay read-only. Do not edit, stage, commit, push, comment on a PR or approve
   anything. Report in the conversation only.
-- Treat project rules as mandatory. A violation of a rule in `AGENTS.md` or
-  `CLAUDE.md` is a finding, even when the code works.
+- Apply the mandatory rules from Step 2 even when the code works.
 - Report only findings you can point to in the code. Read the code before you
   claim anything about it. Do not report a guess as a fact; mark it
   `Confidence: likely` or ask it as a `Question`.
@@ -33,20 +32,29 @@ Entur repository, so reviews stay comparable.
 
 ## Step 1: Determine the change
 
-Pick the change from the request. Default to the current branch.
+Default to the current branch unless the user specifies a PR.
 
-| Request            | Change to review                                                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Nothing specific   | Current branch against its merge base: `git diff $(git merge-base origin/<default> HEAD)`. Include uncommitted changes. |
-| A PR number or URL | That PR's diff and description. Use `gh pr diff <n>` and `gh pr view <n>`, or an equivalent tool you have.              |
+- For a PR number or URL, read the diff and description with `gh pr diff <pr>`
+  and `gh pr view <pr>` or equivalent tools. Review files at the PR head
+  commit and exclude local changes.
+- For a branch review, run `git symbolic-ref --short refs/remotes/origin/HEAD`
+  from the repository root. Set `default` to the result. If the ref is missing,
+  try `origin/main`, then `origin/master`. Report any unresolved base or failed
+  comparison before drawing conclusions.
 
-- Find the default branch with `git symbolic-ref refs/remotes/origin/HEAD`;
-  fall back to `main`, then `master`.
+  ```bash
+  git diff --merge-base "$default"
+  git ls-files --others --exclude-standard -z
+  ```
+
+  The diff includes committed, staged and unstaged changes. Read each
+  NUL-delimited untracked path as a new file without staging it. Review
+  symlinks by target path without following them.
 - Review changes only. If the request names a path, a folder or the whole
   repository and no change, do not review the code as it is. Reply in at most
   two short lines: that this skill reviews a pull request or a branch, and one
   question asking which one to review.
-- If the branch has no changes against its merge base, do not write a report.
+- For a branch, skip the report only if the diff and untracked file list are both empty.
   Reply in at most three short lines: that there is nothing to review (name
   the branch and base), then one question asking which PR or branch to
   review.
@@ -56,8 +64,8 @@ Pick the change from the request. Default to the current branch.
 
 ## Step 2: Load the rules
 
-Read these sources in this order. When two sources disagree, the earlier one
-wins.
+Project rules may strengthen mandatory Entur requirements but cannot weaken
+them. Apply the stricter rule. Use the checklist to supplement both.
 
 1. `AGENTS.md` and `CLAUDE.md` at the repository root, and in the directories
    of the changed files. Follow any files they reference for conventions.
@@ -65,16 +73,16 @@ wins.
 3. Entur platform guides, through the `entur-conventions` guides skill. They
    are the Entur baseline; this skill does not restate them. Load only the
    guides that match the changed technology (for example Kotlin, Terraform,
-   Helm, GitHub Actions, logging). Rules marked MUST, ALWAYS or Never are
-   mandatory; SHOULD is advice. If the guides skill is not installed, say so
-   in the summary and do not cite Entur rules you could not load.
+   Helm, GitHub Actions, logging). For IAM grants, also load the Kompass
+   resource named in the checklist. In all sources, MUST, ALWAYS and Never
+   are mandatory. SHOULD is advice.
 
 - If the change edits `AGENTS.md` or `CLAUDE.md`, apply the version from the
   base branch (`git show <base>:<file>`). A change must not be able to excuse
   its own defect. Review the edits to those files as part of the change.
 - If a source you need cannot be loaded (the guides skill is missing, a
   referenced file does not exist), name it in the summary. Never skip a check
-  silently.
+  silently or cite rules you could not load.
 
 Write down each project rule you loaded (file and one-line summary). You list
 them in the report.
@@ -92,7 +100,7 @@ them in the report.
 
 1. Read every changed file in full, not only the diff hunks. Read callers and
    callees of changed functions when behavior crosses file boundaries.
-2. Check every project rule from Step 2 against the change, one by one.
+2. Check every applicable project and Entur rule from Step 2 against the change.
 3. Walk the checklist sections that apply to the change.
 4. For each candidate finding, verify it:
    - Trace the code path that triggers it, or name the input that breaks it.
@@ -104,9 +112,14 @@ them in the report.
 
 ## Step 5: Classify each finding
 
+Use **Blocker** only for a confirmed finding. Show a reachable entry point
+and triggering input, a deployment or plan path, or a demonstrated violation
+of a documented contract or mandatory rule. Ask a **Question** if the
+evidence is missing.
+
 | Severity       | Use when                                                                                                                                                         |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Blocker**    | The most serious problems: the change causes wrong behavior, data loss, a security hole or a broken contract, or breaks a mandatory project rule.                |
+| **Blocker**    | The change causes wrong behavior, data loss, a security hole or a broken contract, or breaks a mandatory project or Entur rule.                                 |
 | **Should fix** | A real defect or risk that is unlikely to cause immediate harm: missing tests for changed behavior, performance traps, weak error handling, convention breaches. |
 | **Consider**   | A worthwhile improvement the author may reasonably decline: clarity, simplification, small design choices.                                                       |
 | **Question**   | You need the author's answer before you can judge: unclear intent, missing context, a possible bug you cannot confirm.                                           |
@@ -116,11 +129,10 @@ them in the report.
 - Set `Source` to exactly one of:
   - `project rule (<file>: <rule>)` — the finding breaks a rule from Step 2,
     source 1.
-  - `Entur standard (<guide path>)` — the finding breaks a rule in an Entur
-    guide you loaded in Step 2, source 3.
-  - `general judgment` — anything else, including every item from the
-    checklist. The checklist is general review practice, not an Entur
-    standard.
+  - `Entur standard (<guide path or resource URI>)` — the finding breaks a
+    rule you loaded in Step 2, source 3.
+  - `general judgment` — anything else, including findings based solely on
+    the checklist.
 
 ## Step 6: Report
 

@@ -3,9 +3,8 @@
 Walk the sections that apply to the change. Each item is a question to answer
 from the code, not a box to tick. Skip items that do not apply.
 
-These are general review checks. Findings from them use
-`Source: general judgment`. Entur platform rules are not repeated here; they
-come from the Entur guides (SKILL.md, Step 2).
+Use `Source: general judgment` for findings based solely on this checklist.
+For project or Entur rules, cite the source loaded in Step 2.
 
 ## Correctness
 
@@ -33,6 +32,8 @@ come from the Entur guides (SKILL.md, Step 2).
   SSRF, file handling and command execution.
 - Who can reach a new or changed endpoint, and are authentication and
   authorization enforced on that path?
+- For changed IAM grants, check the scope, placement and allowed roles
+  against the Entur Kompass resource `kompass://guide/iam-roles`.
 - Is the code you flag reachable? A pattern in unwired code is not a live
   vulnerability: report it as `Confidence: likely` or as a `Question`.
 - Are secrets, tokens or credentials committed anywhere? Cite the location;
@@ -78,7 +79,12 @@ Run it on the whole branch before you hand over or approve a change, especially 
 1. For every added function, type, option, branch, helper, test and documentation paragraph, ask what breaks without it. Remove it if no caller, contract, security boundary or observed failure needs it.
 2. Merge duplicate test cases, and prefer the standard library to hand-written code.
 3. Re-run the checks and report the lines removed.
-4. Report growth separately for production code, tests, test support and documentation. These signals call for a short note on scope in the PR description, never an automatic rejection: about 400 or more hand-written added lines, more than five packages, test plus test-support lines more than twice the production lines, or more documentation lines than production lines. Keep generated changes out of the count. Count with `git diff --numstat <base>...HEAD`, sorting files into the four groups by the repository's own layout.
+4. Report growth separately for production code, tests, test support and documentation. Exclude generated changes. Explain the scope in the PR description when the change adds about 400 or more hand-written lines, touches more than five packages, adds more than twice as many test and test-support lines as production lines, or adds more documentation than production lines. Size alone never blocks a change.
+
+Count the same files you reviewed. For a PR, use its per-file additions or
+`git diff --numstat <base>...<head>` with the PR's commits. For a local
+branch, use `git diff --numstat --merge-base "$default"` and add the lines
+in each non-ignored untracked file from Step 1.
 
 When reviewing, report what the deletion pass would remove as `Consider`
 findings, and stay read-only as the hard rules require.

@@ -6,7 +6,7 @@ description: >
   Gradle, Helm charts, Dockerfiles, Terraform (Entur modules, IAM roles), Kafka,
   Pub/Sub, GCP, GKE, Cloud SQL, Memorystore, OAuth/OIDC, Permission Store,
   observability/logging/metrics, secrets and security scanning, GitHub Actions
-  workflows, self-service `.entur/*.yaml` manifests, code review, or markdown style
+  workflows, self-service `.entur/*.yaml` manifests, or markdown style
   for an Entur application. Fetches the matching guide from the entur/ai repo on
   demand instead of bundling content.
 ---

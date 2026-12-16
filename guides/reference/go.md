@@ -172,11 +172,19 @@ require.Contains(t, string(doc), "## read_logs")
 
 ### Measure the Size of a Change
 
-Run the size line before you hand over a Go change, and compare it with the size signals in the [deletion pass](../../skills/entur-pr-review/references/checklist.md#deletion-pass). `SUPPORT` matches test-support packages, which by Go convention end in `test` (`httptest`, `mcpkittest`); adjust it to the repository:
+Run this from the repository root before handing over a local Go change. Replace `origin/main` with the default branch if needed. Compare the totals with the [deletion pass](../../skills/entur-pr-review/references/checklist.md#deletion-pass). Adjust `SUPPORT` to match test-support packages such as `httptest` and `mcpkittest`.
 
 ```bash
 SUPPORT='(^|/)[a-z0-9]+test/'
-git diff --numstat origin/main...HEAD -- . ':!**/testdata/**' ':!go.sum' | awk -v s="$SUPPORT" '
+exclude=':(exclude,glob)**/testdata/**'
+{
+  git diff --numstat --merge-base origin/main -- . "$exclude"
+  git ls-files --others --exclude-standard -z -- '*.go' '*.md' '*.adoc' "$exclude" |
+    while IFS= read -r -d '' file; do
+      [[ -f "$file" && ! -L "$file" ]] || continue
+      printf '%s\t0\t%s\n' "$(awk 'END {print NR}' < "$file")" "$file"
+    done
+} | awk -F '\t' -v s="$SUPPORT" '
   $3~/_test\.go$/{t+=$1;next} $3~/\.go$/&&$3~s{u+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
   END{printf "prod +%d tests +%d support +%d docs +%d (tests+support):prod %.1f\n",p,t,u,d,(p?(t+u)/p:0)}'
 ```
