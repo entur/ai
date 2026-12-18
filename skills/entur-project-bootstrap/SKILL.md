@@ -3,7 +3,7 @@ name: entur-project-bootstrap
 description: >
   Bootstrap a new Entur application from scratch. Generates self-service manifests,
   Helm chart, Terraform scaffolding, Dockerfile, and CI/CD workflows -- all with
-  correct cross-file coordination (metadata.id = Helm shortname = Terraform app_id).
+  correct cross-file coordination (metadata.id = Helm appId = Terraform app_id).
   Use this skill when the user says "new project", "bootstrap", "scaffold",
   "create a new app", "set up a new service", or needs to generate the full
   infrastructure setup for a new application at Entur.
@@ -74,7 +74,7 @@ Identity Chain:
   metadata.name:      {repoName}       (K8s namespace)
   GCP projects:       ent-{appId}-dev, ent-{appId}-tst, ent-{appId}-prd
   Helm app:           {repoName}
-  Helm shortname:     {appId}
+  Helm appId:         {appId}
   Terraform app_id:   {appId}
   TF state bucket:    ent-gcs-tfa-{appId}
   Docker image:       {repoName}
@@ -166,7 +166,7 @@ name: {repoName}
 version: 0.1.0
 dependencies:
   - name: common
-    version: "1.22.0"
+    version: "2.1.1"
     repository: "https://entur.github.io/helm-charts"
     alias: common
 ```
@@ -176,13 +176,12 @@ dependencies:
 ```yaml
 common:
   app: {repoName}
-  shortname: {appId}
+  appId: {appId}
   team: {teamWithoutPrefix}
   container:
     image: {repoName}
     cpu: {cpuByLanguage}
     memory: {memoryByLanguage}
-    memoryLimit: {memoryByLanguage}
     probes:                          # Go/Python only -- omit for Kotlin/Java
       liveness:
         path: {livenessByLanguage}
@@ -197,7 +196,7 @@ common:
     enabled: true
 ```
 
-Never write values equal to the `common` chart default (for example `ingress.enabled: true`, `service.internalPort: 8080`, the Spring Boot probe and metrics paths, `pdb.minAvailable: 50%`).
+Never write values equal to the `common` chart default (for example `ingress.enabled: true`, `service.internalPort: 8080`, the Spring Boot probe and metrics paths, `deployment.minReplicas: 2`, `deployment.minAvailable: 50%`). The chart sets the memory limit equal to `container.memory`.
 
 **Language defaults:**
 
@@ -214,8 +213,9 @@ If database is needed, add:
 ```yaml
   postgres:
     enabled: true
-    connectionConfig: {repoName}
 ```
+
+The chart reads `PGUSER`, `PGPASSWORD`, and `PGINSTANCES` from Secret Manager through ExternalSecrets. The Terraform module writes them there from `terraform-google-sql-db` v1.7.0 onward.
 
 If secrets are needed (do NOT add `PGUSER`/`PGPASSWORD` here — those are already provided by `postgres.enabled`), add:
 
@@ -242,9 +242,8 @@ Generate one `env/values-kub-ent-{env}.yaml` file per environment selected in St
 For prd, also set:
 
 ```yaml
-  hpa:
-    spec:
-      maxReplicas: 5
+  deployment:
+    maxReplicas: 5
 ```
 
 ## Step 5: Generate Terraform Scaffolding

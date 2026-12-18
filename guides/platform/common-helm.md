@@ -20,12 +20,12 @@ name: my-application
 version: 0.1.0
 dependencies:
   - name: common
-    version: "1.22.0"     # Example only, not verified against entur/helm-charts as current. Pin to whatever `helm search repo entur/common` reports as current -- do not copy this number without checking.
+    version: "2.1.1"      # Example only, not verified against entur/helm-charts as current. Pin to whatever `helm search repo entur/common` reports as current -- do not copy this number without checking.
     repository: "https://entur.github.io/helm-charts"
     alias: common
 ```
 
-Run `helm dependency update` after creating or modifying `Chart.yaml`.
+Run `helm dependency update` after creating or modifying `Chart.yaml`. To migrate a chart from v1, follow [UPGRADE.md](https://github.com/entur/helm-charts/blob/main/UPGRADE.md).
 
 ### Directory Structure
 
@@ -51,13 +51,13 @@ Every deployment must set these:
 # values.yaml
 common:
   app: my-application
-  shortname: myapp          # Must match self-service metadata.id (max 10 chars)
+  appId: myapp              # Must match self-service metadata.id (max 10 chars)
   team: my-team             # Team name without "team-" prefix
   container:
     image: my-application   # Docker image name (without registry/tag)
 ```
 
-> **`shortname` must match your self-service `metadata.id`**. The platform creates GCP projects as `ent-{shortname}-{env}`. This is used for Secret Manager project references and other GCP resource lookups. See [self-service.md](self-service.md#gcp-project-naming).
+> **`appId` must match your self-service `metadata.id`**. The platform creates GCP projects as `ent-{appId}-{env}`. This is used for Secret Manager project references and other GCP resource lookups. See [self-service.md](self-service.md#gcp-project-naming).
 
 ```yaml
 # env/values-kub-ent-dev.yaml
@@ -79,32 +79,28 @@ common:
 common:
   container:
     cpu: 0.2          # CPU request in cores (200m)
-    memory: 256        # Memory request in Mi
-    memoryLimit: 256   # Set equal to memory request
+    memory: 256       # Memory request and limit in Mi
 ```
 
 - **CPU limit**: ALWAYS leave unset. CPU is compressible -- pods are throttled, not killed. Allow bursting.
-- **Memory limit**: Set equal to request. Memory is incompressible -- exceeding limit causes OOM kills.
+- **Memory limit**: The chart sets it equal to `memory`. Memory is incompressible -- exceeding limit causes OOM kills.
 - Start small, let VPA recommend optimal settings.
 
 ### Replicas and Scaling
 
 ```yaml
 common:
-  container:
-    replicas: 2              # Desired replicas (set to 1 for Recreate strategy)
-
   deployment:
+    minReplicas: 3           # HPA minimum (default: 2 -- omit unless changing)
     maxReplicas: 20          # HPA maximum (default: 10 -- omit unless changing)
 ```
 
-`minAvailable` defaults to `50%` -- set it only to change the PDB threshold.
+`deployment.minAvailable` defaults to `50%` -- set it only to change the PDB threshold.
 
-- In `prd`, HPA and PDB are enabled automatically when replicas > 1
-- `replicas: 1` uses Recreate strategy (no PDB, no HPA)
-- HPA scales on CPU utilization (80% threshold by default)
+- HPA and PDB are enabled in all environments
+- `deployment.forceReplicas` sets a fixed replica count and disables HPA and PDB. `forceReplicas: 1` uses Recreate strategy
+- HPA scales on CPU utilization (70% by default, `deployment.cpuUtilization`)
 - **PDB percentage gotcha**: Kubernetes rounds `minAvailable` up. With 3 replicas and 80%, ceil(2.4) = 3, preventing all disruption. Use `50%` or ensure enough replicas.
-- In dev/tst with a single pod, set `minAvailable: 0`
 
 ### Health Probes
 
@@ -349,17 +345,18 @@ helm/my-app/
     values-kub-ent-prd.yaml
 ```
 
-Override `app` and `shortname` in secondary namespace values:
+Override `app` and `appId` in secondary namespace values:
 
 ```yaml
 # env/values-kub-ent-dev-ep.yaml
 common:
   app: my-app-ep
-  shortname: myappep
+  appId: myappep
   ingress:
     host: my-app-ep.dev.entur.io
   postgres:
-    connectionConfig: my-app-ep
+    instances:
+      - secretKeyPrefix: EP_PG
 ```
 
 Deploy using matrix strategy in GitHub Actions (see [CI/CD workflows](gha-workflows.md)).
@@ -376,7 +373,7 @@ Examples: `values-kub-ent-dev.yaml`, `values-kub-ent-tst-ep.yaml`, `values-kub-e
 # values.yaml
 common:
   app: products-api
-  shortname: products
+  appId: products
   team: produkt
   ingress:
     trafficType: api
@@ -386,7 +383,6 @@ common:
     image: products-api   # Docker image name only, no registry or tag -- CI/CD substitutes the built reference at deploy time
     cpu: 0.5
     memory: 1000
-    memoryLimit: 1000
     prometheus:
       enabled: true
   secrets:
@@ -402,10 +398,8 @@ common:
 common:
   ingress:
     host: products-api.dev.entur.io
-  hpa:
-    spec:
-      maxReplicas: 2
-  pdb:
+  deployment:
+    maxReplicas: 2
     minAvailable: 40%
   env: dev
   configmap:
@@ -418,9 +412,8 @@ common:
 common:
   ingress:
     host: products-api.entur.io
-  hpa:
-    spec:
-      maxReplicas: 5
+  deployment:
+    maxReplicas: 5
   env: prd
   configmap:
     data:
@@ -434,13 +427,12 @@ common:
 # values.yaml
 common:
   app: stop-lookup
-  shortname: stoplkup
+  appId: stoplkup
   team: data-platform
   container:
     image: stop-lookup
     cpu: 0.1
     memory: 64
-    replicas: 2
     probes:
       liveness:
         path: /health/liveness
