@@ -236,17 +236,17 @@ docker-push:
 ```yaml
 # Lint
 helm-lint:
-  uses: entur/gha-helm/.github/workflows/lint.yml@v1
+  uses: entur/gha-helm/.github/workflows/lint.yml@v2
   with:
     environment: dev
 
 # Unit test
 helm-unittest:
-  uses: entur/gha-helm/.github/workflows/unittest.yml@v1
+  uses: entur/gha-helm/.github/workflows/unittest.yml@v2
 
 # Deploy
 helm-deploy:
-  uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+  uses: entur/gha-helm/.github/workflows/deploy.yml@v2
   with:
     environment: dev
     image: ${{ needs.docker-push.outputs.image_and_tag }}
@@ -317,7 +317,7 @@ jobs:
     uses: entur/gha-docker/.github/workflows/lint.yml@v1
 
   helm-lint:
-    uses: entur/gha-helm/.github/workflows/lint.yml@v1
+    uses: entur/gha-helm/.github/workflows/lint.yml@v2
     strategy:
       matrix:
         environment: [dev, tst, prd]
@@ -503,7 +503,7 @@ jobs:
     if: >-
       always() && !cancelled() && !contains(needs.*.result, 'failure')
       && (needs.resolve-image.outputs.image != '' || inputs.image != '' || needs.build.outputs.image_and_tag != '')
-    uses: entur/gha-helm/.github/workflows/deploy.yml@v1
+    uses: entur/gha-helm/.github/workflows/deploy.yml@v2
     concurrency:
       group: cd-deploy-dev
       cancel-in-progress: false

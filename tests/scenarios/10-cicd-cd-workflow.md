@@ -29,7 +29,7 @@ Generate the complete `.github/workflows/cd.yml` file. Output ONLY the YAML cont
     "deploy-tst:",
     "deploy-prd:",
     "cancel-in-progress: false",
-    "entur/gha-helm/.github/workflows/deploy.yml@v1",
+    "entur/gha-helm/.github/workflows/deploy.yml@v2",
     "fetch-depth: 0",
     "fetch-tags: true",
     "entur/gha-docker/.github/actions/resolve-image@v1",
