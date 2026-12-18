@@ -335,7 +335,7 @@ Run Flyway in your integration test bootstrap (Testcontainers) so a broken migra
 - **Audit / observability** via [Cloud SQL Query Insights](../platform/terraform-modules.md#cloud-sql-postgresql) -- enabled by the Terraform module.
 - **No raw queries from string templates.** If you must build dynamic SQL (e.g. filter assembly), build it from a fixed set of column whitelisted names plus parameters, never concatenated user input.
 
-See the security checklist in [code-review.md](code-review.md#database).
+See the database checklist in [entur-pr-review](../../skills/entur-pr-review/references/checklist.md#database).
 
 ## Testing
 
@@ -364,7 +364,7 @@ Detail patterns per language: [kotlin.md](kotlin.md#integration-tests-testcontai
 
 ## Anti-patterns Checklist
 
-Use during [code review](code-review.md#database):
+Use during [code review](../../skills/entur-pr-review/references/checklist.md#database):
 
 - [ ] `OFFSET`-based pagination on tables that grow
 - [ ] `SELECT *` in production code

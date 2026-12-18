@@ -124,7 +124,7 @@ The `guides/` folder is split into three layers along the internal developer pla
 
 - **`platform/`** -- what the platform provides (self-service, common Helm chart, reusable workflows, Terraform modules, Permission Store, Kafka starter).
 - **`playbooks/`** -- end-to-end tasks (bootstrap, add a database, deploy to prd, etc). These are the agent's recommended entry point for multi-step work.
-- **`reference/`** -- language and topic standards (Java, Kotlin, Go, Docker, observability, tracing, profiler, security, privacy, code review, docs).
+- **`reference/`** -- language and topic standards (Java, Kotlin, Go, Docker, observability, tracing, profiler, security, privacy, docs).
 
 ```text
 AGENTS.md                              # Top-level agent routing and critical rules
@@ -167,13 +167,13 @@ guides/
     security.md                        # Secrets, scanning, IAM
     legitimate-interests.md            # GDPR art. 6 (1) f assessment + template
     sql.md                             # SQL / Postgres schema conventions
-    code-review.md                     # Review checklist
     markdown.md                        # Markdown standards and linting
     documentation.md                   # Writing user-facing docs
 skills/
   README.md                            # Skill catalogue, usage guide, how to contribute
   entur-project-bootstrap/             # Bootstrap a new app (self-service, Helm, TF, Docker, CI/CD)
   entur-ai-security-review/            # Evidence-backed security review
+  entur-pr-review/                     # Read-only pull request or branch review
   entur-conventions/                   # Thin router that fetches guides on demand
   scr-situation-complication-resolution/  # SCR writing format
   sd-hjernen/                          # Samferdselsdata knowledge base via Entur Kompass

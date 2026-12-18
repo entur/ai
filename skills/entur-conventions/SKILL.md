@@ -6,7 +6,7 @@ description: >
   Gradle, Helm charts, Dockerfiles, Terraform (Entur modules, IAM roles), Kafka,
   Pub/Sub, GCP, GKE, Cloud SQL, Memorystore, OAuth/OIDC, Permission Store,
   observability/logging/metrics, secrets and security scanning, GitHub Actions
-  workflows, self-service `.entur/*.yaml` manifests, code review, or markdown style
+  workflows, self-service `.entur/*.yaml` manifests, or markdown style
   for an Entur application. Fetches the matching guide from the entur/ai repo on
   demand instead of bundling content.
 ---
@@ -104,7 +104,6 @@ https://raw.githubusercontent.com/entur/ai/main/CONVENTIONS.md
 | Logging | `guides/reference/logging.md` | structured JSON logs, traceId, requestId |
 | Observability | `guides/reference/observability.md` | health endpoints, Prometheus metrics, tracing |
 | Security | `guides/reference/security.md` | secrets, scanning, allowlists in `.entur/security/`, headers |
-| Code review | `guides/reference/code-review.md` | reviewing or preparing a PR |
 | Markdown | `guides/reference/markdown.md` | `.md` files, markdownlint |
 | Documentation | `guides/reference/documentation.md` | writing user-facing prose |
 | SQL / Postgres | `guides/reference/sql.md` | schema/table naming, migrations, query design |

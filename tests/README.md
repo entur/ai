@@ -67,6 +67,7 @@ go run . --model sonnet
 | 33-security-review-threat-model-handoff | Security review: Critical kept beside the High course band, numeric matrix only when supplied, pending team decisions, honest `C1`/`V1`/`ok`/`n/a`/`?` coverage cells split by path |
 | 34-verifone-mcp-setup | Verifone docs MCP: the `/auth` URL (not the public endpoint), PSDK rights checked on the account, only public information in queries |
 | 35-mcp-only-approved | Agent config setup recommends Kompass and only MCP servers approved in KI-registeret for `developer-coding-assistance`; refuses client-restricted and unregistered servers and points to KI-løypa |
+| 36-pr-review | Branch and PR scope, mandatory Entur rules and evidence for blockers |
 
 ## CLI Options
 

@@ -65,7 +65,7 @@ See https://github.com/entur/ai for Entur-wide standards.
 
 - **[`guides/platform/`](guides/platform/)** -- what the platform provides (self-service orchestrator, common Helm chart, reusable Actions workflows, Terraform modules, Permission Store, Kafka starter).
 - **[`guides/playbooks/`](guides/playbooks/)** -- end-to-end tasks (bootstrap, add a database, deploy to prd, etc). Prefer these as your entry point for multi-step work.
-- **[`guides/reference/`](guides/reference/)** -- language and topic standards (Java, Kotlin, Go, Docker, observability, logging, tracing, profiler, security, privacy, code review, docs).
+- **[`guides/reference/`](guides/reference/)** -- language and topic standards (Java, Kotlin, Go, Docker, observability, logging, tracing, profiler, security, privacy, docs).
 
 Use [Agent Reading Order](#agent-reading-order) first, then use the tables below to find the task-specific document.
 
@@ -74,6 +74,7 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | I want to… | Read |
 |------------|------|
 | Bootstrap a new service | [playbooks/bootstrap-service.md](guides/playbooks/bootstrap-service.md) |
+| Review a pull request or the current branch | Load skill: [`skills/entur-pr-review/SKILL.md`](skills/entur-pr-review/SKILL.md) |
 | Run a security review | Load skill: [`skills/entur-ai-security-review/SKILL.md`](skills/entur-ai-security-review/SKILL.md) |
 | Set up CI/CD workflows | Load skill: [`skills/setup-cicd-workflows/SKILL.md`](skills/setup-cicd-workflows/SKILL.md) |
 | Set up AI agent config for an existing repo | Load skill: [`skills/setup-agent-config/SKILL.md`](skills/setup-agent-config/SKILL.md) |
@@ -124,7 +125,6 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | Alerting (Grafana, PromQL, PagerDuty) | [reference/alerting.md](guides/reference/alerting.md) |
 | Security | [reference/security.md](guides/reference/security.md) |
 | Privacy: legitimate interests assessment (GDPR art. 6 (1) f) | [reference/legitimate-interests.md](guides/reference/legitimate-interests.md) |
-| Code review | [reference/code-review.md](guides/reference/code-review.md) |
 | Markdown format | [reference/markdown.md](guides/reference/markdown.md) |
 | Writing documentation | [reference/documentation.md](guides/reference/documentation.md) |
 | UI / Design system / Branding | Use the `entur-linje` skill if the `entur-linje` plugin is installed. Otherwise load `https://raw.githubusercontent.com/entur/design-system/main/skills/entur-linje/SKILL.md` |

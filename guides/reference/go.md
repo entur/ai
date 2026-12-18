@@ -103,7 +103,7 @@ Use environment variables for all configuration. Use `caarlos0/env` struct tags 
 
 ## Lean Go
 
-Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [code-review.md](code-review.md#deletion-pass).
+Make the smallest clear change that solves the task, and add a test only where it protects something. Clarity and useful coverage come first; fewer lines are the result, never the goal. The review gate, finding triage and size signals live in [the entur-pr-review checklist](../../skills/entur-pr-review/references/checklist.md#deletion-pass); measure a Go change with the [size line](#measure-the-size-of-a-change).
 
 ### Implementation
 
@@ -168,6 +168,25 @@ func TestParseInterval(t *testing.T) {
 require.Equal(t, want, got)
 doc, _ := os.ReadFile("../../docs/tools.md")
 require.Contains(t, string(doc), "## read_logs")
+```
+
+### Measure the Size of a Change
+
+Run this from the repository root before handing over a local Go change. Replace `origin/main` with the default branch if needed. Compare the totals with the [deletion pass](../../skills/entur-pr-review/references/checklist.md#deletion-pass). Adjust `SUPPORT` to match test-support packages such as `httptest` and `mcpkittest`.
+
+```bash
+SUPPORT='(^|/)[a-z0-9]+test/'
+exclude=':(exclude,glob)**/testdata/**'
+{
+  git diff --numstat --merge-base origin/main -- . "$exclude"
+  git ls-files --others --exclude-standard -z -- '*.go' '*.md' '*.adoc' "$exclude" |
+    while IFS= read -r -d '' file; do
+      [[ -f "$file" && ! -L "$file" ]] || continue
+      printf '%s\t0\t%s\n' "$(awk 'END {print NR}' < "$file")" "$file"
+    done
+} | awk -F '\t' -v s="$SUPPORT" '
+  $3~/_test\.go$/{t+=$1;next} $3~/\.go$/&&$3~s{u+=$1;next} $3~/\.go$/{p+=$1;next} $3~/\.(md|adoc)$/{d+=$1}
+  END{printf "prod +%d tests +%d support +%d docs +%d (tests+support):prod %.1f\n",p,t,u,d,(p?(t+u)/p:0)}'
 ```
 
 ## Postgres (Cloud SQL)

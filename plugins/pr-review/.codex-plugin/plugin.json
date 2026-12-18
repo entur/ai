@@ -1,0 +1,32 @@
+{
+  "name": "pr-review",
+  "version": "0.1.0",
+  "description": "Review the changes in a pull request or branch before merge for correctness, security, data, testing, design and observability risks, against the project's AGENTS.md rules and Entur standards.",
+  "author": {
+    "name": "Team Plattform",
+    "email": "support@entur.org"
+  },
+  "homepage": "https://github.com/entur/ai",
+  "repository": "https://github.com/entur/ai",
+  "license": "EUPL-1.2",
+  "keywords": [
+    "entur",
+    "code-review",
+    "pr-review",
+    "pull-request",
+    "review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Entur PR Review",
+    "shortDescription": "Read-only review of a pull request or branch, the same in every repository.",
+    "longDescription": "Reviews the changes in a pull request or on the current branch. Applies the project's AGENTS.md rules and the Entur platform standards, verifies every finding against the code, and reports by severity with a merge verdict in one fixed format. Never edits code or comments on the PR.",
+    "developerName": "Team Plattform",
+    "category": "Code Review",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/entur/ai",
+    "defaultPrompt": "Use the Entur PR Review skill to review the changes on this branch."
+  }
+}
