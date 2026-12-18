@@ -2,7 +2,6 @@
 
 ## [0.5.0](https://github.com/entur/ai/compare/v0.4.0...v0.5.0) (2026-12-18)
 
-
 ### Features
 
 * **bootstrap:** merge .entur/ first, ask interactively, keep tfvars committed ([#119](https://github.com/entur/ai/issues/119)) ([0985dac](https://github.com/entur/ai/commit/0985dacb77cf02346a97e52a8a545a9fb214770f))
@@ -10,7 +9,6 @@
 * **marketplace:** update entur-linje to design-system cbdcd18 ([#118](https://github.com/entur/ai/issues/118)) ([5c9a93b](https://github.com/entur/ai/commit/5c9a93b8edca4d8bf191c6dbe9a817dd1abdedba))
 * **sd-hjernen:** describe the knowledge base instead of prescribing a procedure ([#122](https://github.com/entur/ai/issues/122)) ([65bcd68](https://github.com/entur/ai/commit/65bcd680ddece888d4bfee1150dc5b992829d73f))
 * **skills:** add entur-pr-review skill ([#121](https://github.com/entur/ai/issues/121)) ([32a2a84](https://github.com/entur/ai/commit/32a2a848e8bf2e57adffb57135bb63477e1cba96))
-
 
 ### Documentation
 
