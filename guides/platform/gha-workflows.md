@@ -425,7 +425,14 @@ jobs:
 
 Dependabot PRs do not receive repository secrets by default. This workflow runs CI only after a human has approved the PR:
 
-A reusable workflow cannot grant itself more permissions than its caller provides -- since `ci.yml`'s `test` job requests `checks: write` (for `dorny/test-reporter`), the caller must grant it too, or that job fails with `startup_failure`:
+A reusable workflow cannot grant itself more permissions than its caller provides. The caller must grant everything the jobs in `ci.yml` request, or the whole run fails with `startup_failure` and no image is built for the Dependabot PR:
+
+| Job in `ci.yml` | Permissions it requests |
+|-----------------|-------------------------|
+| `test` (`dorny/test-reporter`) | `checks: write` |
+| `entur/gha-docker` `build.yml` | `id-token: write` |
+| `entur/gha-security` `docker-scan.yml` | `contents: write`, `issues: write`, `pull-requests: write`, `security-events: write`, `actions: read` |
+| `entur/gha-docker` `push.yml` | `contents: write`, `id-token: write`, `pull-requests: write` |
 
 ```yaml
 name: on-pull_request_review-submitted
@@ -433,8 +440,13 @@ on:
   pull_request_review:
     types: [submitted]
 permissions:
-  contents: read
+  actions: read
   checks: write
+  contents: write
+  id-token: write
+  issues: write
+  pull-requests: write
+  security-events: write
 
 jobs:
   ci:

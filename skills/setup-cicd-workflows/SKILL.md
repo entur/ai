@@ -612,8 +612,15 @@ Dependabot PRs do not receive repository secrets by default. This workflow adds 
 # a human has reviewed and approved the PR.
 #
 # A reusable workflow cannot grant itself more permissions than its caller
-# provides. ci.yml's test job requests checks: write (for dorny/test-reporter),
-# so this caller must grant it too, or that job fails with startup_failure.
+# provides. This caller must grant everything the jobs in ci.yml request,
+# or the whole run fails with startup_failure:
+#   test (dorny/test-reporter):    checks: write
+#   gha-docker build.yml:          id-token: write
+#   gha-security docker-scan.yml:  contents: write, issues: write,
+#                                  pull-requests: write, security-events: write,
+#                                  actions: read
+#   gha-docker push.yml:           contents: write, id-token: write,
+#                                  pull-requests: write
 
 name: on-pull_request_review-submitted
 
@@ -622,8 +629,13 @@ on:
     types: [submitted]
 
 permissions:
-  contents: read
+  actions: read
   checks: write
+  contents: write
+  id-token: write
+  issues: write
+  pull-requests: write
+  security-events: write
 
 jobs:
   ci:
