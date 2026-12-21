@@ -84,6 +84,7 @@ Use [Agent Reading Order](#agent-reading-order) first, then use the tables below
 | Add Redis (caching, locks, dedup) | [playbooks/add-redis.md](guides/playbooks/add-redis.md) |
 | Produce or consume Kafka events | [playbooks/add-kafka.md](guides/playbooks/add-kafka.md) |
 | Add authentication and authorization | [playbooks/set-up-auth.md](guides/playbooks/set-up-auth.md) |
+| Authenticate to Entra ID without a client secret | [playbooks/entra-id-federated-credential.md](guides/playbooks/entra-id-federated-credential.md) |
 | Expose service on a custom `*.entur.{no,io,org}` domain | [playbooks/add-custom-domain.md](guides/playbooks/add-custom-domain.md) |
 | Promote a service to prd | [playbooks/deploy-to-prd.md](guides/playbooks/deploy-to-prd.md) |
 | Deprecate or delete a service | [playbooks/deprecate-service.md](guides/playbooks/deprecate-service.md). ALWAYS warn the user first: "For 30 days after an app is deleted, the same App ID cannot be used again." |

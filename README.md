@@ -146,6 +146,7 @@ guides/
     add-redis.md                       # Memorystore Redis
     add-kafka.md                       # Aiven Kafka producer/consumer
     set-up-auth.md                     # OIDC + Permission Store authorization
+    entra-id-federated-credential.md   # Entra ID without a client secret
     add-custom-domain.md               # *.entur.{no,io,org} hostname + managed TLS
     cloud-run-service.md               # Cloud Run (documented exception to the GKE default)
     deploy-to-prd.md                   # Promote to production
