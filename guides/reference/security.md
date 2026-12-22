@@ -78,6 +78,7 @@ Rotate secrets at least every 90 days (excludes OAuth tokens which should have s
 
 - Use GCP service account identity with Workload Identity
 - Terraform `init` module provides necessary service account outputs
+- Authenticate to Entra ID with a federated credential instead of a client secret. See [entra-id-federated-credential.md](../playbooks/entra-id-federated-credential.md)
 
 ### External API Authentication
 
