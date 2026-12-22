@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Bootstrap",
     "shortDescription": "Scaffold a new Entur app end to end.",
-    "longDescription": "Generates self-service manifests, Helm chart, Terraform scaffolding, Dockerfile, and CI/CD workflows for a new Entur application. All identifiers (metadata.id, Helm shortname, Terraform app_id) are kept consistent across files.",
+    "longDescription": "Generates self-service manifests, Helm chart, Terraform scaffolding, Dockerfile, and CI/CD workflows for a new Entur application. All identifiers (metadata.id, Helm appId, Terraform app_id) are kept consistent across files.",
     "developerName": "Team Plattform",
     "category": "Scaffolding",
     "capabilities": [

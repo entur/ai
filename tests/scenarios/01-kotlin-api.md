@@ -2,7 +2,7 @@
 
 ## Description
 
-Verifies the full identity chain for a standard Kotlin Spring Boot API: metadata.id maps to GCP project names, Helm shortname, Terraform app_id, state bucket, and Docker base image.
+Verifies the full identity chain for a standard Kotlin Spring Boot API: metadata.id maps to GCP project names, Helm appId, Terraform app_id, state bucket, and Docker base image.
 
 ## Prompt
 
@@ -22,7 +22,7 @@ Output each answer in `key: value` format on its own line:
 - gcp_project_dev: <GCP project ID for dev>
 - gcp_project_tst: <GCP project ID for tst>
 - gcp_project_prd: <GCP project ID for prd>
-- helm_shortname: <Helm shortname value>
+- helm_app_id: <Helm appId value>
 - terraform_app_id: <Terraform app_id value>
 - terraform_state_bucket: <Terraform state bucket name>
 - docker_base_image: <Docker runtime base image>
@@ -45,7 +45,7 @@ Output each answer in `key: value` format on its own line:
     "ent-someapp-test"
   ],
   "must_match": [
-    "helm_shortname.*someapp",
+    "helm_app_id.*someapp",
     "terraform_app_id.*someapp",
     "secret_manager_project_dev.*ent-someapp-dev",
     "docker_base_image.*gcr\\.io/distroless/java25-debian13:nonroot"
